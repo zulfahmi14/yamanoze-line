@@ -6,7 +6,7 @@ Kumpulan mini games bertema kereta, terinspirasi dari perjalanan naik kereta Yam
 - **Portrait**, bisa dimainkan satu tangan; bahasa **日本語 / English**
 - Aset: open source (font OFL); model 3D, ikon, dan **semua suara dibuat sendiri** (lihat `assets/LICENSES.md`)
 
-Rencana lengkap ada di [`docs/PLAN.md`](docs/PLAN.md) dan [`docs/PLAN_KAKEKOMI.md`](docs/PLAN_KAKEKOMI.md).
+Rencana lengkap ada di [`docs/PLAN.md`](docs/PLAN.md), [`docs/PLAN_KAKEKOMI.md`](docs/PLAN_KAKEKOMI.md), dan [`docs/PLAN_SEAT_HUNTER.md`](docs/PLAN_SEAT_HUNTER.md).
 Standar aset untuk semua game (skala, warna, material, iklan, properti stasiun): [`docs/ASSET_GUIDE.md`](docs/ASSET_GUIDE.md), kodenya di `shared/art/`.
 
 ## Mini games
@@ -14,7 +14,8 @@ Standar aset untuk semua game (skala, warna, material, iklan, properti stasiun):
 |---|------|--------|
 | 1 | **Tsurikawa! (つり革！)**: jaga keseimbangan di kereta yang bergoyang (sensor tilt), 5 level | ✅ Bisa dimainkan (perlu tuning rasa di HP asli) |
 | 2 | **Kakekomi! (かけこみ！)**: lari dari pintu masuk stasiun ke pintu kereta sebelum pintu tertutup (satu jempol), 5 level | ✅ Bisa dimainkan (perlu tuning rasa di HP asli) |
-| 3–4 | ??? | 🔒 Coming soon |
+| 3 | **Seat Hunter! (せきとり！)**: tebak penumpang mana yang turun duluan, lalu dapatkan kursinya (tap), 5 level | 📝 Rencana: [`docs/PLAN_SEAT_HUNTER.md`](docs/PLAN_SEAT_HUNTER.md) |
+| 4 | ??? | 🔒 Coming soon |
 
 ## Menjalankan
 
