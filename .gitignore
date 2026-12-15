@@ -1,0 +1,8 @@
+.godot/
+/android/
+*.apk
+*.aab
+*.keystore
+export/
+__pycache__/
+!builds/*.apk

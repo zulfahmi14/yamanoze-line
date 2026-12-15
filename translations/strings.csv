@@ -1,0 +1,134 @@
+keys,en,ja
+APP_TITLE,yamanoze-line,やまのぜせん
+APP_SUBTITLE,Train mini games,電車ミニゲーム集
+LOGIN_LANGUAGE,Language,言語
+LOGIN_NAME,Your name,なまえ
+LOGIN_NAME_HINT,Up to 12 letters,12文字まで
+LOGIN_AVATAR,Your look,すがた
+LOGIN_BOARD,Board the train,乗車する
+LOGIN_GUEST,Guest,ゲスト
+HUB_GREETING,"Good morning, %s!",おはようございます、%sさん！
+HUB_PICK,Pick a game box,ゲームをえらんでね
+HUB_SETTINGS,Settings,設定
+STARS_FMT,★ %d / %d,★ %d / %d
+GAME_TSURIKAWA,Tsurikawa!,つり革！
+GAME_TSURIKAWA_DESC,Keep your balance on a swaying train,ゆれる電車でバランスをたもて
+GAME_LOCKED,???,？？？
+COMING_SOON,Coming soon,近日公開
+BACK,Back,もどる
+LEVEL_SELECT_TITLE,Tsurikawa! - Choose a ride,つり革！ - 乗る区間をえらぶ
+LEVEL_FMT,Lv.%d,Lv.%d
+LEVEL_LOCKED,Clear the previous ride first,前の区間をクリアしよう
+TRAIN_LOCAL,Inner Loop,内回り
+TRAIN_EXPRESS,Outer Loop,外回り
+TRAIN_RUSH,Rush Hour Service,ラッシュ時
+DIFFICULTY,Difficulty,むずかしさ
+SEC_FMT,%d sec,%d秒
+LV1_TITLE,First day of work,はじめての出勤
+LV2_TITLE,Curves ahead,カーブにちゅうい
+LV3_TITLE,Over the Kanda River,神田川をわたる
+LV4_TITLE,Outer Loop!,外回りに乗る
+LV5_TITLE,Morning rush hour,朝のラッシュアワー
+LV1_TIP,He keeps his own balance. Help him on curves and bumps by tilting your phone!,自分でバランスをとれるよ。カーブやゆれの時は、スマホをかたむけて助けてあげよう！
+LV2_TIP,"Watch the rails at the top. Hold the button to grab a strap, but it tires your arm.",上のレールを見てカーブにそなえよう。ボタンを長押しでつり革につかまれる（うでがつかれるよ）。
+LV3_TIP,Wind on the bridge and other passengers may bump you!,橋の上は風がつよい。ほかの乗客にもぶつかられるかも！
+LV4_TIP,Now also tilt forward and back when the train speeds up or brakes.,加速とブレーキでは、前後にもかたむけよう。
+LV5_TIP,Everything at once. Watch out for the emergency brake!,ぜんぶ同時に！急ブレーキに気をつけて！
+INTRO_START,Start,スタート
+CALIB_TITLE,Hold your phone comfortably,スマホをらくな角度で持ってね
+CALIB_DESC,Calibrating...,調整中…
+DEPART,Departure!,出発進行！
+LED_NEXT,Next: %s,次は %s
+LED_FOR,For %s,%s 行
+LED_CURVE_L,Curve left,左カーブ
+LED_CURVE_R,Curve right,右カーブ
+LED_BRAKE,Braking,ブレーキ
+LED_EXPRESS,Passing train,通過列車
+LED_EMERGENCY,EMERGENCY STOP,緊急停止
+LED_ARRIVING,Arriving at %s,まもなく %s
+HOLD,HOLD STRAP,つかまる
+HUD_BALANCE,Balance,バランス
+HUD_STAMINA,Arm,うで
+HINT_KEYBOARD,A / D to lean (W / S forward-back),A / D でかたむける（W / S で前後）
+HINT_TOUCH,Drag left / right to lean,左右にドラッグしてかたむける
+HINT_TILT,Tilt your phone!,スマホをかたむけて！
+HINT_TRACK,The rails show the next curve,レールで次のカーブがわかるよ
+PAUSE,Paused,一時停止
+RESUME,Resume,つづける
+RETRY,Retry,もう一回
+RECALIBRATE,Recalibrate,角度をリセット
+QUIT,Quit,やめる
+EXIT_TO_MENU,Exit to menu,メニューへもどる
+RESULT_CLEAR,Arrived!,到着！
+RESULT_FAIL,You fell...,たおれた…
+RESULT_SORRY,Sorry!,すみません！
+RESULT_STABILITY,Stability %d%%,安定度 %d%%
+RESULT_NEW_BEST,New best!,ベスト更新！
+RESULT_NEXT,Next ride,次の区間へ
+RESULT_LEVELS,Rides,区間えらび
+STAR1_DESC,Arrive without falling,たおれずに到着
+STAR2_DESC,Stability 70% or more,安定度70%以上
+STAR3_DESC,Never in the danger zone,ピンチゾーンに一度も入らない
+SETTINGS_TITLE,Settings,設定
+SET_LANGUAGE,Language,言語
+SET_SENSITIVITY,Tilt sensitivity,かたむき感度
+SET_INVERT,Invert left / right,左右を反転
+SET_HAPTICS,Vibration,バイブ
+HAPTICS_OFF,Off,オフ
+HAPTICS_SOFT,Soft,やさしい
+HAPTICS_NORMAL,Normal,ふつう
+HAPTICS_TEST,Try,ためす
+SET_MUSIC,Music,音楽
+SET_SFX,Sound effects,効果音
+SET_PROFILE,Change profile,プロフィール変更
+SET_CREDITS,Credits,クレジット
+SET_RESET,Reset all progress,データをリセット
+SET_RESET_CONFIRM,Tap again to reset,もう一度タップでリセット
+CREDITS_TITLE,Credits,クレジット
+SET_ON,On,オン
+GAME_KAKEKOMI,Kakekomi!,かけこみ！
+GAME_KAKEKOMI_DESC,Catch the train before the doors close,ドアが閉まる前に電車に乗れ
+KK_LV1_TITLE,First morning,はじめての朝
+KK_LV2_TITLE,The wrong stairs,まちがえた階段
+KK_LV3_TITLE,Escalator to the river,川の上のホームへ
+KK_LV4_TITLE,Rainy day,雨の日
+KK_LV5_TITLE,Rush hour,ラッシュアワー
+KK_LV1_TIP,"Hold to run, slide to dodge people. Let go at the ticket gate so you walk through!",長押しでダッシュ、スライドでよけよう。改札では指をはなして歩いて通ろう！
+KK_LV2_TIP,"On the stairs, follow the green arrows. People are coming up the other side. Watch out for people on their phones!",階段は緑の矢印にしたがって。反対側は上ってくる人がいるよ。歩きスマホにも注意！
+KK_LV3_TIP,"Escalator: stand on the left to rest, or walk on the right. Swipe up to hop over bags.",エスカレーターは左で立って休むか、右を歩くか。上スワイプでカバンをジャンプ！
+KK_LV4_TIP,It's raining: puddles are slippery (hop over them!) and umbrellas take more space.,雨で水たまりがすべる（ジャンプでこえよう！）。かさを持った人は横に広いよ。
+KK_LV5_TIP,"Rush hour at Shibuya. Head for the Outer Loop platform at the fork, and mind the crowd!",渋谷のラッシュ。分かれ道では外回りのホームへ。人ごみに気をつけて！
+KK_STAR1,Board the train,電車に乗る
+KK_STAR2,"Manners: bump at most once, stay off the yellow line",マナー：ぶつかるのは1回まで・黄色い線の内側
+KK_STAR3,Board before the doors start closing,ドアが閉まりはじめる前に乗る
+KK_DISCLAIMER,In real life: please don't rush onto trains!,※ 本物の駅では、かけこみ乗車はおやめください！
+KK_CONTROLS,Hold: run · Slide: lane · Swipe up: hop,長押し：ダッシュ・スライド：レーン・上スワイプ：ジャンプ
+KK_GO,GO!,GO！
+KK_DEPARTS_IN,Departs in %s,発車まで %s
+KK_DOORS_CLOSING,Doors are closing,ドアが閉まります
+KK_SORRY,Sorry!,すみません！
+KK_PINPON,Beep beep!,ピンポーン！
+KK_WRONG,Wrong platform!,ちがうホーム！
+KK_YELLOW,Please stay behind the yellow line (no manners ★),黄色い線の内側までお下がりください（マナー★なし）
+KK_SLIP,Slippery!,すべる！
+KK_TIRED,Out of breath...,ハァハァ…
+KK_MADE_IT,Made it!,乗れた！
+KK_PINCHED,"Ouch, the door!",ドアにはさまれた！
+KK_PINCHED_ANN,Rushing onto trains is dangerous,駆け込み乗車は危険です
+KK_NEXT_TRAIN,Please wait for the next train,次の電車をお待ちください
+KK_RESULT_EARLY,Plenty of time!,余裕で乗車！
+KK_RESULT_CLOSING,Just made it!,ギリギリ乗車！
+KK_RESULT_PINCHED,Squeezed in...,はさまれて乗車…
+KK_RESULT_MISSED,Missed the train,乗りおくれた…
+KK_STATS,Bumps: %d   Time left: %.1f s,ぶつかった回数：%d   残り時間：%.1f秒
+KK_HINT_HOLD,Hold your thumb anywhere to run!,どこでも長押しでダッシュ！
+KK_HINT_SWIPE,Slide left or right to change lane,左右にスライドでレーン移動
+KK_HINT_KEYBOARD,Space: run · A/D: lane · W: hop,スペース：ダッシュ・A/D：レーン・W：ジャンプ
+KK_HINT_GATE,Ticket gate: let go and walk through!,改札では指をはなして歩こう！
+KK_HINT_STAIRS,Follow the green arrows on the stairs,階段は緑の矢印のほうへ
+KK_HINT_STAND,"Escalator: left = stand and rest, right = walk",エスカレーター：左は立って休む・右は歩く
+KK_HINT_HOP,Swipe up to hop over it!,上にスワイプでジャンプ！
+KK_HINT_BRANCH,%s platform: keep %s!,%sのホームは%s！
+KK_HINT_PLATFORM,Platform: stay off the yellow tactile line,ホームでは黄色い点字ブロックの上を走らないで
+KK_LEFT,left,左
+KK_RIGHT,right,右

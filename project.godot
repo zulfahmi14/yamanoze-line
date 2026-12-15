@@ -1,0 +1,55 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="yamanoze-line"
+config/description="A bundle of train-themed mini games."
+config/version="0.2.3"
+config/quit_on_go_back=false
+run/main_scene="res://scenes/boot/Boot.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.07, 0.09, 0.12, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+GameState="*res://autoload/GameState.gd"
+AudioManager="*res://autoload/AudioManager.gd"
+Haptics="*res://autoload/Haptics.gd"
+TiltInput="*res://autoload/TiltInput.gd"
+SceneRouter="*res://autoload/SceneRouter.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+
+theme/custom_font="res://assets/fonts/MPLUSRounded1c-Medium.ttf"
+theme/default_font_antialiasing=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+sensors/enable_accelerometer=true
+sensors/enable_gravity=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.en.translation", "res://translations/strings.ja.translation")
+locale/fallback="en"
+locale/include_text_server_data=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
