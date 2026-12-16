@@ -31,6 +31,8 @@ const SUBSTEP := 1.0 / 60.0
 const DOOR_X := 7.6  # where people get on/off (both ends: -1.6 / 7.6)
 const WAIT_DOOR := 6.7  # where new people stand, by the door (-0.7 on the other side)
 const GIVE_AFTER := 1.2
+const TIRED := 0.3  # below this part of the bar you walk slower
+const TIRED_WALK := 0.65
 
 ## Hint kinds: value = how much it says "I'm getting off" (negative = "I'm not"),
 ## strength = how visible it is (before the level's cue_scale), icon for the hint bubbles.
@@ -98,6 +100,9 @@ var toku := 0  # seats given
 var lost := 0  # seats a rival took right under your nose
 var offer_t := -1.0  # time left to give your seat (-1 = nobody needs it)
 var offer_id := -1
+var stamina := 100.0  # your legs (level.stamina_max = full)
+var tired := false
+var min_stamina := 1.0  # lowest part of the bar you had (stats / tuning)
 
 var _carry: Array = []  # events from request_*() calls between steps
 var _cues: Array = []  # scheduled hints for the coming stop
@@ -115,6 +120,7 @@ func _init(p_level: SeatLevel, p_variant := 0, seed_value := 1) -> void:
 	variant = level.variants[variant_index]
 	rng.seed = seed_value * 104729 + variant_index * 31 + level.number
 	seat_occ.resize(SEATS)
+	stamina = level.stamina_max
 	var you := _person("player")
 	you.pos = float(variant.start)
 	you.target = you.pos
@@ -198,6 +204,11 @@ func progress() -> float:
 	return clampf(float(last_stop) / hops, 0.0, 1.0)
 
 
+## 0..1 of a full bar.
+func stamina_ratio() -> float:
+	return clampf(stamina / maxf(level.stamina_max, 1.0), 0.0, 1.0)
+
+
 func manners_ok() -> bool:
 	return violations == 0 and fooled <= 1
 
@@ -241,10 +252,15 @@ func _step(dt: float) -> void:
 		if not _braked and phase_t >= level.run_time - BRAKE:
 			_braked = true
 			_ev({"type": "brake", "stop": hop + 1})
+			if player().state == "standing":
+				stamina -= level.brake_cost
 		if phase_t >= level.run_time:
 			_open_doors()
 	elif phase == "doors" and phase_t >= DWELL:
 		_close_doors()
+	if finished:
+		return
+	_stamina(dt)
 	if finished:
 		return
 	_move(dt)
@@ -252,6 +268,25 @@ func _step(dt: float) -> void:
 	_claims()
 	_offer_rules(dt)
 	_check_early_finish()
+
+
+## Standing drains your legs (more while walking), sitting recharges them. Empty = you give up.
+func _stamina(dt: float) -> void:
+	var you := player()
+	if you.state == "seated":
+		stamina = minf(level.stamina_max, stamina + level.recharge * dt)
+	else:
+		var walking: bool = absf(you.pos - you.target) > 0.0
+		stamina -= (level.drain + (level.walk_drain if walking else 0.0)) * dt
+	min_stamina = minf(min_stamina, stamina_ratio())
+	var now_tired := stamina_ratio() < TIRED
+	if now_tired != tired:
+		tired = now_tired
+		_ev({"type": "tired" if tired else "rested"})
+	if stamina <= 0.0:
+		stamina = 0.0
+		_ev({"type": "exhausted"})
+		_finish("exhausted")
 
 
 func _ev(e: Dictionary) -> void:
@@ -542,6 +577,8 @@ func _move(dt: float) -> void:
 		if p.state != "standing" and p.state != "exiting":
 			continue
 		var speed := WALK_DOORS if phase == "doors" else WALK
+		if p.role == "player" and tired:
+			speed *= TIRED_WALK
 		if p.role == "priority":
 			speed = WALK_PRIORITY
 		elif p.state == "exiting":

@@ -8,6 +8,12 @@ extends Node3D
 const DOORS4 := [-7.5, -2.5, 2.5, 7.5]
 const BENCH_X := -0.98  # seated people (TrainWorld: HALF_W - 0.42)
 const STAND_X := 0.25  # people standing in front of the bench (a bit toward the camera)
+## Two people never stand inside each other: whoever got there first stands right in front of the
+## seat, the next one waits half a step behind (toward the aisle) and a bit to the side, like a queue.
+const ROW_DX := 0.42  # one row further into the aisle
+const ROW_DZ := 0.22  # and a little sideways, so both faces stay visible
+const BODY_GAP := 0.46  # people closer than this along the bench go to different rows
+const MAX_ROWS := 3
 const SEAT_W := 3.46 / 7.0
 const Z0 := 1.73  # seat 0 is at +Z (left on screen), seat 6 at -Z
 const CAM_POS := Vector3(1.55, 4.0, 0.0)
@@ -28,6 +34,7 @@ var _walk_phase := {}
 var _t := 0.0
 var _cam_zoom := 0.0
 var _cam_focus := 0.0
+var _rows := {}  # person id -> row in front of the bench (0 = right at the seat)
 
 
 func build(p_level: SeatLevel, p_sim: SeatSim, avatar: Dictionary) -> void:
@@ -254,8 +261,65 @@ func _update_lcd() -> void:
 	train.set_next_station(text)
 
 
+## Who stands in which row: people who have been standing still the longest get the front row,
+## people walking past go around them. Rows are kept while they stay free (no flicker).
+func _layout_rows() -> void:
+	var standing: Array = []
+	for p in sim.people:
+		if p.state == "standing":
+			standing.append(p)
+	standing.sort_custom(func(a, b):
+		var ma: bool = absf(a.pos - a.target) > 0.0
+		var mb: bool = absf(b.pos - b.target) > 0.0
+		if ma != mb:
+			return mb  # still people first
+		if a.arrived_t != b.arrived_t:
+			return a.arrived_t < b.arrived_t
+		return a.id < b.id)
+	var placed: Array = []  # per row: positions along the bench
+	for r in MAX_ROWS:
+		placed.append([])
+	var rows := {}
+	for p in standing:
+		var want: Array = [int(_rows.get(p.id, 0))]
+		for r in MAX_ROWS:
+			if r != want[0]:
+				want.append(r)
+		var chosen := MAX_ROWS - 1
+		for r in want:
+			var free := true
+			for z in placed[r]:
+				if absf(float(z) - p.pos) * SEAT_W < BODY_GAP:
+					free = false
+					break
+			if free:
+				chosen = r
+				break
+		# never sit in a back row when the front row is free
+		if chosen > 0:
+			var front_free := true
+			for z in placed[0]:
+				if absf(float(z) - p.pos) * SEAT_W < BODY_GAP:
+					front_free = false
+					break
+			if front_free:
+				chosen = 0
+		placed[chosen].append(p.pos)
+		rows[p.id] = chosen
+	_rows = rows
+
+
+func _stand_spot(p: Dictionary) -> Vector3:
+	var row := int(_rows.get(p.id, 0))
+	# lean toward the middle of the bench (the camera sees the ends at an angle)
+	var z := z_of(p.pos)
+	var side := -signf(z) if absf(z) > 0.1 else (1.0 if int(p.id) % 2 == 0 else -1.0)
+	return Vector3(STAND_X + ROW_DX * row, 0, z_of(p.pos) + side * ROW_DZ * row)
+
+
 func _update_people(delta: float) -> void:
 	var k := 1.0 - exp(-delta * 8.0) if delta > 0.0 else 1.0
+	_layout_rows()
 	for p in sim.people:
 		if not nodes.has(p.id):
 			if p.state == "gone":
@@ -276,8 +340,7 @@ func _update_people(delta: float) -> void:
 			_:
 				if m.seated:
 					m.set_seated(false, 0.4)
-				var tx := STAND_X if p.state != "exiting" else 0.35
-				var target := Vector3(tx, 0, z_of(p.pos))
+				var target := Vector3(STAND_X + ROW_DX * 1.5, 0, z_of(p.pos)) if p.state == "exiting" else _stand_spot(p)
 				var moving: bool = absf(p.pos - p.target) > 0.02
 				m.position = m.position.lerp(target, minf(1.0, k * 1.6))
 				var face := PI / 2
@@ -295,6 +358,8 @@ func _update_people(delta: float) -> void:
 			var arrow: Node3D = marker.get_node("Arrow")
 			arrow.position.y = (1.45 if p.state == "seated" else 2.05) + sin(_t * 4.0) * 0.05
 			arrow.rotation.y = _t * 1.5
+			# tired legs: you wobble
+			m.rotation.x = sin(_t * 2.3) * 0.05 if p.state == "standing" and sim.tired else 0.0
 	# passengers sway with the train
 	var push := _motion.push(_route_t) * 0.6 if sim.phase == "run" else Vector2.ZERO
 	for id in nodes:

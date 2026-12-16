@@ -264,6 +264,40 @@ func test_seat() -> void:
 	check(fooled_ok, "SEAT: Lv3 has a faker to test")
 	var idle := run_seat(SeatLevels.get_level(1), 0, "idle", 1)
 	check(idle.result == "standing" and idle.stars() == 0, "SEAT: no seat = no stars")
+	# stamina: standing drains it, walking drains faster, sitting recharges, empty = the ride is over
+	var L2 := SeatLevels.get_level(2)
+	var still := SeatSim.new(L2, 0, 1)
+	var walker := SeatSim.new(L2, 0, 1)
+	for i in 120:
+		walker.request_move(0 if (i / 30) % 2 == 0 else 6)
+		still.step(1.0 / 60.0)
+		walker.step(1.0 / 60.0)
+	check(still.stamina < L2.stamina_max and walker.stamina < still.stamina, "SEAT: standing tires you, walking more")
+	var tired := SeatSim.new(L2, 0, 1)
+	tired.stamina = L2.stamina_max * 0.2
+	var fresh := SeatSim.new(L2, 0, 1)
+	tired.request_move(6)
+	fresh.request_move(6)
+	for i in 30:
+		tired.step(1.0 / 60.0)
+		fresh.step(1.0 / 60.0)
+	check(tired.tired and absf(tired.player().pos - tired.player().target) > absf(fresh.player().pos - fresh.player().target),
+		"SEAT: tired legs walk slower")
+	var g := SeatSim.new(SeatLevels.get_level(1), 0, 1)
+	var bot := SeatBot.new("good", 1)
+	while not g.finished and not g.is_seated():
+		bot.act(g, 1.0 / 60.0)
+		g.step(1.0 / 60.0)
+	var before := g.stamina
+	g.step(0.2)
+	check(g.is_seated() and g.stamina > before, "SEAT: sitting recharges your legs")
+	for n in range(2, SeatLevels.COUNT + 1):
+		var ex := run_seat(SeatLevels.get_level(n), 0, "idle", 1)
+		check(ex.result == "exhausted" and ex.stars() == 0, "SEAT Lv%d: standing the whole ride wears you out" % n)
+	for n in range(1, SeatLevels.COUNT):
+		var a1 := SeatLevels.get_level(n)
+		var a2 := SeatLevels.get_level(n + 1)
+		check(a2.recharge <= a1.recharge and a2.walk_drain >= a1.walk_drain, "SEAT Lv%d→%d: legs don't get easier" % [n, n + 1])
 
 
 # ------------------------------------------------------------------ unit

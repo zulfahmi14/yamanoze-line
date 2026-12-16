@@ -29,6 +29,17 @@ var lead_scale := 1.0  # how early before the doors open the hints start
 var bubbles := 1.0  # 1 = big hint icons above heads, 0.5 = small and short, 0 = none
 var noise := 0.0  # how many fidgets / LCD glances from people who are not getting off (0..1)
 var crowd := 0.3  # visual
+# Your legs (stamina, in points): standing drains them, sitting recharges them, empty = the ride is over.
+var stamina_max := 100.0  # capacity (also the length of the bar: 100 = full width)
+var drain := 1.0  # points per second while standing still
+var walk_drain := 1.0  # extra points per second while walking to another seat
+var brake_cost := 0.0  # points lost to each jolt when the train brakes into a station
+var recharge := 6.0  # points per second while seated
+
+
+## Seconds you can stand still from a full bar (shown on the intro card).
+func stand_seconds() -> int:
+	return int(stamina_max / maxf(drain, 0.01))
 var variants: Array = []
 
 

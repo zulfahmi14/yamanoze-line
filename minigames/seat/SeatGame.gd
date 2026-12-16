@@ -26,6 +26,7 @@ var route: RouteBar
 var pads: SeatPads
 var hint_label: Label
 var status_label: Label
+var stamina_bar: StaminaBar
 var offer_button: Button
 var pop_layer: Control
 var overlay: Control
@@ -36,6 +37,7 @@ var _led_index := 0
 var _hint_time := 0.0
 var _hints_shown := {}
 var _bubbles: Array = []  # [{node, id, ttl}]
+var _beat := 0.0
 
 
 func _ready() -> void:
@@ -144,11 +146,21 @@ func _build_hud() -> void:
 		offer_button.add_theme_color_override(c, UI.INK)
 	offer_button.visible = false
 	row.add_child(offer_button)
-	status_label = UI.label("", 24, Color("c9d1d9"), false, HORIZONTAL_ALIGNMENT_CENTER)
-	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 4)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(col)
+	stamina_bar = StaminaBar.new()
+	stamina_bar.custom_minimum_size = Vector2(0, 30)
+	stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamina_bar.capacity = level.stamina_max / 100.0
+	col.add_child(stamina_bar)
+	status_label = UI.label("", 22, Color("c9d1d9"), false, HORIZONTAL_ALIGNMENT_CENTER)
 	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(status_label)
+	col.add_child(status_label)
 	var pause := UI.button("II", _toggle_pause, "secondary", 84)
 	pause.custom_minimum_size.x = 90
 	pause.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -178,8 +190,20 @@ func _show_intro() -> void:
 		true, HORIZONTAL_ALIGNMENT_CENTER))
 	for k in _star_texts():
 		v.add_child(UI.label("★ " + k, 22, UI.INK_SOFT, false, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UI.label(tr("SEAT_STAMINA_INFO") % [level.stand_seconds(), _stamina_word()], 22, UI.GREEN_DARK,
+		true, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UI.button(tr("INTRO_START"), _start, "primary", 110))
 	v.add_child(UI.button(tr("BACK"), _go_levels, "ghost", 70))
+
+
+## How quickly sitting gives your legs back (shown on the intro card).
+func _stamina_word() -> String:
+	var refill := level.stamina_max / maxf(level.recharge, 0.1)
+	if refill <= 20.0:
+		return tr("SEAT_RECHARGE_FAST")
+	elif refill <= 28.0:
+		return tr("SEAT_RECHARGE_NORMAL")
+	return tr("SEAT_RECHARGE_SLOW")
 
 
 func _route_line() -> String:
@@ -217,8 +241,24 @@ func _process(delta: float) -> void:
 	_update_bubbles(delta)
 	route.progress = sim.progress()
 	route.seated_stop = sim.first_seat_stop
+	stamina_bar.value = sim.stamina_ratio()
+	stamina_bar.seated = sim.is_seated()
+	stamina_bar.tired = sim.tired
+	stamina_bar.walking = absf(float(sim.player().pos) - float(sim.player().target)) > 0.0
+	_heartbeat(delta)
 	offer_button.visible = state == State.PLAYING and sim.can_offer()
 	_update_status()
+
+
+## Almost out of breath: a soft heartbeat, faster the emptier the bar.
+func _heartbeat(delta: float) -> void:
+	if state != State.PLAYING or _paused or sim.is_seated() or sim.stamina_ratio() > 0.18:
+		_beat = 0.0
+		return
+	_beat -= delta
+	if _beat <= 0.0:
+		_beat = lerpf(0.55, 1.1, sim.stamina_ratio() / 0.18)
+		AudioManager.play_sfx("heartbeat", -10.0)
 
 
 func _update_status() -> void:
@@ -293,6 +333,14 @@ func _on_event(e: Dictionary) -> void:
 		"offer_expired":
 			AudioManager.play_sfx("ic_error", -8.0)
 			_flash_hint(tr("SEAT_HINT_NO_OFFER"), 3.5)
+		"tired":
+			Haptics.pulse("push")
+			_pop_over(sim.player().id, tr("SEAT_TIRED"), Color.WHITE, Color("c0603a"))
+			_hint_once("tired", tr("SEAT_HINT_TIRED"))
+		"exhausted":
+			AudioManager.play_sfx("fall", -6.0, 1.2)
+			Haptics.pulse("fall")
+			_pop_over(sim.player().id, tr("SEAT_EXHAUSTED"), Color.WHITE, UI.RED)
 		"finish":
 			_on_finish(str(e.how))
 
@@ -360,7 +408,7 @@ func _on_finish(how: String) -> void:
 		tw.tween_interval(2.0)
 	else:
 		AudioManager.play_sfx("chime", -6.0, 0.8)
-		_flash_hint(tr("SEAT_STOOD_ALL_WAY"), 2.5)
+		_flash_hint(tr("SEAT_EXHAUSTED_HINT") if how == "exhausted" else tr("SEAT_STOOD_ALL_WAY"), 2.5)
 		tw.tween_interval(2.0)
 	tw.tween_callback(_show_result)
 
@@ -374,7 +422,10 @@ func _show_result() -> void:
 	var seated := sim.result == "seated"
 	if seated:
 		AudioManager.play_sfx("clear")
-	v.add_child(UI.label(tr("SEAT_RESULT_SEATED") if seated else tr("SEAT_RESULT_STANDING"), 50,
+	var title := tr("SEAT_RESULT_SEATED") if seated else tr("SEAT_RESULT_STANDING")
+	if sim.result == "exhausted":
+		title = tr("SEAT_RESULT_EXHAUSTED")
+	v.add_child(UI.label(title, 50,
 		UI.GREEN_DARK if seated else UI.RED, true, HORIZONTAL_ALIGNMENT_CENTER))
 	var star_label := UI.label(UI.stars_text(0), 80, UI.YELLOW.darkened(0.15), true, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(star_label)
@@ -661,6 +712,41 @@ class RouteBar extends Control:
 		draw_rect(Rect2(px + 1, y - 5, 8, 6), UI.LED_BG, true)
 
 
+class StaminaBar extends Control:
+	## Your legs: drains while you stand (faster while walking), refills while you sit.
+	## The bar is shorter on rides where your legs hold less (capacity < 1).
+	var value := 1.0
+	var capacity := 1.0
+	var seated := false
+	var tired := false
+	var walking := false
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var icon_w := 30.0
+		var w := (size.x - icon_w - 6.0) * clampf(capacity, 0.3, 1.0)
+		var h := 16.0
+		var y := (size.y - h) * 0.5
+		# a little leg / shoe icon
+		var c := Color("c9d1d9")
+		draw_line(Vector2(12, y - 4), Vector2(12, y + h - 2), c, 5.0)
+		draw_rect(Rect2(10, y + h - 4, 14, 6), c)
+		var x0 := icon_w + 6.0
+		draw_rect(Rect2(x0, y, w, h), Color("2b3138"))
+		var col := UI.LED_GREEN if seated else (UI.RED if tired else (UI.LED_ORANGE if walking else UI.YELLOW))
+		if tired and not seated and int(Time.get_ticks_msec() / 300) % 2 == 0:
+			col = col.lightened(0.3)
+		draw_rect(Rect2(x0, y, w * value, h), col)
+		draw_rect(Rect2(x0 + w * SeatSim.TIRED - 1, y - 3, 2, h + 6), Color(1, 1, 1, 0.35))
+		if seated and value < 1.0:  # recharging: little arrows
+			var ax := x0 + w * value + 6.0
+			if ax + 10.0 < x0 + w:
+				draw_line(Vector2(ax, y + 3), Vector2(ax + 6, y + h * 0.5), UI.LED_GREEN, 3.0)
+				draw_line(Vector2(ax + 6, y + h * 0.5), Vector2(ax, y + h - 3), UI.LED_GREEN, 3.0)
+
+
 class SeatPads extends Control:
 	## Seven pads lined up under the seats: you, where you are going, and free seats.
 	var game: Node
@@ -702,6 +788,15 @@ class SeatPads extends Control:
 			draw_rect(Rect2(c.x - sc * 1.1, c.y - sc * 0.2, sc * 2.2, sc * 0.6), ink)
 			draw_rect(Rect2(c.x - sc * 1.1, c.y - sc * 1.3, sc * 0.5, sc * 1.2), ink)
 			draw_string(font, Vector2(r.position.x + 8, r.position.y + 26), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ink)
+			# somebody else is already waiting here: they are first in line for this seat
+			var waiting := 0
+			for q in sim.people:
+				if q.role != "player" and q.state == "standing" and absf(float(q.pos) - i) <= 0.25 \
+						and absf(float(q.pos) - float(q.target)) < 0.01:
+					waiting += 1
+			for k in mini(waiting, 3):
+				var dc := Vector2(r.end.x - 9.0 - k * 13.0, r.position.y + 11.0)
+				draw_circle(dc, 5.5, Color("ffa630"))
 		# you (standing): a green dot that slides along the pads
 		if you.state != "seated":
 			var p := clampf(float(you.pos), 0.0, SeatSim.SEATS - 1.0)

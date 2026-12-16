@@ -38,6 +38,11 @@ static func _lv1() -> SeatLevel:
 	L.bubbles = 1.0
 	L.noise = 0.0
 	L.crowd = 0.2
+	L.stamina_max = 100.0
+	L.drain = 1.0
+	L.walk_drain = 1.0
+	L.brake_cost = 0.0
+	L.recharge = 6
 	_variants(L, 100, {
 		"leavers": [0, 1, 1, 1],
 		"styles": ["phone", "jacket", "bag"],
@@ -63,6 +68,11 @@ static func _lv2() -> SeatLevel:
 	L.bubbles = 0.5
 	L.noise = 0.5
 	L.crowd = 0.35
+	L.stamina_max = 100.0
+	L.drain = 1.2
+	L.walk_drain = 1.2
+	L.brake_cost = 1.0
+	L.recharge = 5
 	_variants(L, 200, {
 		"leavers": [0, 1, 1, 0, 1, 1],
 		"styles": ["phone", "jacket", "bag", "book", "earphones"],
@@ -88,6 +98,11 @@ static func _lv3() -> SeatLevel:
 	L.bubbles = 0.0
 	L.noise = 0.7
 	L.crowd = 0.45
+	L.stamina_max = 90.0
+	L.drain = 1.2
+	L.walk_drain = 1.2
+	L.brake_cost = 2.0
+	L.recharge = 4
 	_variants(L, 300, {
 		"leavers": [0, 1, 1, 1, 1],
 		"fakers": [0, 1, 0, 1, 0],
@@ -115,6 +130,11 @@ static func _lv4() -> SeatLevel:
 	L.bubbles = 0.0
 	L.noise = 0.8
 	L.crowd = 0.6
+	L.stamina_max = 80.0
+	L.drain = 1.3
+	L.walk_drain = 1.3
+	L.brake_cost = 2.0
+	L.recharge = 3.5
 	_variants(L, 400, {
 		"leavers": [0, 1, 3, 1],
 		"fakers": [0, 1, 0, 0],
@@ -145,6 +165,11 @@ static func _lv5() -> SeatLevel:
 	L.bubbles = 0.0
 	L.noise = 1.0
 	L.crowd = 0.85
+	L.stamina_max = 100.0
+	L.drain = 1.0
+	L.walk_drain = 1.3
+	L.brake_cost = 2.5
+	L.recharge = 3.0
 	_variants(L, 500, {
 		"leavers": [0, 1, 0, 2, 0, 1, 1, 1],
 		"fakers": [0, 0, 1, 0, 1, 0, 0, 1],

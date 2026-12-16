@@ -324,5 +324,17 @@ S1–S6 sudah dibuat (versi 0.3.0). Yang berbeda dari rencana di atas:
 - **Balon**: Lv1 semua cue, Lv2 hanya cue yang jelas (kecil dan singkat), Lv3+ tanpa balon. Opsi Settings "Hint cue" belum dibuat.
 - **Tuning** (`tests/seat_tune.gd`, 5 seed × 3 varian): bot good 100% di semua level, casual 93–100%, chaser 80–100%, random 26–66%, idle 0%.
 - **Suara baru (sintetis)**: `sit`, `seat_lost`, `fooled`, `kind` (`tools/gen_audio.py`, fungsi `seat_hunter()`).
+- **Antrean (0.3.1)**: kalau beberapa orang berdiri di depan kursi yang sama, mereka tidak lagi bertumpuk. Yang datang duluan berdiri tepat di depan kursi (dia yang dapat kursi), yang berikutnya berdiri setengah langkah di belakangnya (ke arah lorong) dan sedikit ke tengah bangku (`SeatWorld._layout_rows`, hanya visual, aturan Sim tidak berubah). Pad kursi menampilkan titik oranye untuk setiap orang yang sudah menunggu di kursi itu.
+- **Stamina kaki (0.3.1)**: berdiri menguras stamina, jalan ke kursi lain menguras lebih cepat, guncangan saat rem mengurangi sedikit, dan duduk mengisi ulang. Di bawah 30% kamu jalan lebih lambat (×0.65), bar berkedip merah, dan ada suara detak jantung di bawah 18%. Kalau habis, perjalanan selesai ("ヘトヘト…", 0 bintang). Parameter per level di `SeatLevel`:
+
+  | Level | Kapasitas | Kuras berdiri /dtk | Tambahan saat jalan /dtk | Rem | Isi ulang duduk /dtk | Tahan berdiri |
+  |---|---|---|---|---|---|---|
+  | 1 | 100 | 1.0 | 1.0 | 0 | 6.0 | ±100 dtk |
+  | 2 | 100 | 1.2 | 1.2 | 1 | 5.0 | ±83 dtk |
+  | 3 | 90 | 1.2 | 1.2 | 2 | 4.0 | ±75 dtk |
+  | 4 | 80 | 1.3 | 1.3 | 2 | 3.5 | ±61 dtk |
+  | 5 | 100 | 1.0 | 1.3 | 2.5 | 3.0 | ±100 dtk (rute 2× lebih panjang) |
+
+  Panjang bar di HUD = kapasitas. Isi ulang penting setelah memberi kursi (どうぞ): kamu berdiri lagi dengan stamina yang tersisa. Hasil tuning: bot good tetap 100% di semua level, casual 93–100%, chaser 40–100%, random 6–53%, idle 0% (Lv2–5 kehabisan stamina).
 - **Belum**: replay cue di layar hasil, opsi Settings "Hint cue", endless mode, statistik 徳 di HUB.
 

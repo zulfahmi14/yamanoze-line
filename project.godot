@@ -5,7 +5,7 @@ config_version=5
 
 config/name="yamanoze-line"
 config/description="A bundle of train-themed mini games."
-config/version="0.3.0"
+config/version="0.3.1"
 config/quit_on_go_back=false
 run/main_scene="res://scenes/boot/Boot.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
