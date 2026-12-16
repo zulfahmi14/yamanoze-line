@@ -388,6 +388,44 @@ def rain_loop(sec=8.0):
     return _seamless(x + drops, sec)
 
 
+# ------------------------------------------------------------------ Seat Hunter!
+
+def sit():
+    """soft cushion thump + a little relieved rising tone ('fuu')."""
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    thump = lp(rng.standard_normal(n), 180) * exp_env(n, 0.05) * 2.5
+    f = 520 + 260 * t / t[-1]
+    sigh = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_adsr(n, 0.06, 0.1, 0.5, 0.2) * 0.35
+    return thump + sigh
+
+
+def seat_lost():
+    """short falling two-note sting."""
+    return seq([(67, 0.5), (62, 1.0)], 200, lambda f, d: np.sign(np.sin(2 * np.pi * f * t_axis(d + 0.1))) * 0.25
+               * env_adsr(int(SR * (d + 0.1)), 0.005, 0.05, 0.6, 0.08))
+
+
+def fooled():
+    """little 'boing'."""
+    n = int(0.4 * SR)
+    t = np.arange(n) / SR
+    f = 300 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-5 * t)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * exp_env(n, 0.15)
+
+
+def kind():
+    """warm three-note chime for どうぞ / ありがとう."""
+    return seq([(76, 0.5), (79, 0.5), (84, 1.0)], 180, lambda f, d: bell(f, d + 0.6, tau=0.45) + 0.4 * bell(f / 2, d + 0.6, tau=0.5))
+
+
+def seat_hunter():
+    save_wav("sit.wav", sit(), 0.6)
+    save_wav("seat_lost.wav", seat_lost(), 0.45)
+    save_wav("fooled.wav", fooled(), 0.5)
+    save_wav("kind.wav", kind(), 0.55)
+
+
 def main():
     save_wav("click.wav", click(), 0.5)
     save_wav("joint.wav", joint(), 0.8)
@@ -411,6 +449,7 @@ def main():
     save_ogg("melody_depart.ogg", melody_depart(), 0.7)
     save_ogg("station_loop.ogg", station_loop(), 0.5)
     save_ogg("rain_loop.ogg", rain_loop(), 0.55)
+    seat_hunter()
     print("audio written to", os.path.abspath(OUT))
 
 

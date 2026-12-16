@@ -44,7 +44,8 @@ func _register_minigames() -> void:
 		"res://minigames/tsurikawa/LevelSelect.tscn", Color("1b9a5a"), false, 5, "strap"))
 	minigames.append(MiniGameInfo.create("kakekomi", "GAME_KAKEKOMI", "GAME_KAKEKOMI_DESC",
 		"res://minigames/kakekomi/LevelSelect.tscn", Color("e8743b"), false, 5, "door"))
-	minigames.append(MiniGameInfo.create("seat", "GAME_LOCKED", "COMING_SOON", "", Color("8a8f98"), true, 0))
+	minigames.append(MiniGameInfo.create("seat", "GAME_SEAT", "GAME_SEAT_DESC",
+		"res://minigames/seat/LevelSelect.tscn", Color("2f8fdc"), false, 5, "seat"))
 	minigames.append(MiniGameInfo.create("transfer", "GAME_LOCKED", "COMING_SOON", "", Color("8a8f98"), true, 0))
 
 

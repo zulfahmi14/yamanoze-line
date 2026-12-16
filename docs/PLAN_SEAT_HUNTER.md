@@ -307,3 +307,22 @@ minigames/seat/
 - Bangku seberang di belakang kamera: swipe untuk berbalik dan memantau 2 bangku sekaligus.
 - Tanda "bacaan wajah": penumpang yang matanya mengikuti papan nama stasiun di luar jendela.
 - Statistik 徳 global di profil, dengan gelar lucu (「席ゆずりマスター」).
+
+---
+
+## 14. Status Implementasi
+
+S1–S6 sudah dibuat (versi 0.3.0). Yang berbeda dari rencana di atas:
+
+- **Logika**: `SeatSim` (timeline stasiun, cue terjadwal, rival, rebutan kursi, penipu, pasangan yang bergeser, penumpang prioritas, どうぞ, bintang). Perilaku rival langsung ada di `SeatSim` (`RIVALS`: lazy / normal / sharp / veteran / boarder), jadi tidak ada `SeatRivalAI.gd` terpisah.
+- **Penumpang yang naik** mengisi kursi kosong yang tidak dituju siapa pun (`FILL_AT`), dan rival yang naik menunggu di dekat pintu, bukan di depan kursi. Jadi diam = tidak pernah duduk.
+- **Prioritas**: kalau kamu duduk, penumpang prioritas datang ke depanmu dan ada 6 detik untuk どうぞ. Kalau kamu berdiri, penumpang lain yang memberi kursi. Setelah setiap event prioritas masih ada minimal 2 penumpang yang turun (dicek `SeatLevels.check_variant`).
+- **Bintang**: ⭐ duduk di akhir, ⭐ duduk paling lambat di stasiun *par*, ⭐ sopan = tidak ada pelanggaran どうぞ **dan** tertipu maksimal 1 kali (aturan yang sama untuk semua level).
+- **Tertipu** hanya dihitung kalau kamu sengaja pindah ke penipu selama perjalanan itu (bukan kalau kebetulan sudah berdiri di depannya).
+- **Interior**: bukan extract `CarInterior`, tetapi opsi baru di `TrainWorld` (`doors_z`, `cutaway`, `with_people`, `set_route()`). Default-nya sama persis untuk Tsurikawa (semua tes dan smoke Tsurikawa tetap lulus). Kamera melihat bangku dari atas sisi dekat (tanpa atap dan dinding dekat), jadi orang yang berdiri tidak menutupi tangan dan pangkuan penumpang yang duduk.
+- **Kursi prioritas** di ujung bangku belum dipakai di v1.
+- **Balon**: Lv1 semua cue, Lv2 hanya cue yang jelas (kecil dan singkat), Lv3+ tanpa balon. Opsi Settings "Hint cue" belum dibuat.
+- **Tuning** (`tests/seat_tune.gd`, 5 seed × 3 varian): bot good 100% di semua level, casual 93–100%, chaser 80–100%, random 26–66%, idle 0%.
+- **Suara baru (sintetis)**: `sit`, `seat_lost`, `fooled`, `kind` (`tools/gen_audio.py`, fungsi `seat_hunter()`).
+- **Belum**: replay cue di layar hasil, opsi Settings "Hint cue", endless mode, statistik 徳 di HUB.
+

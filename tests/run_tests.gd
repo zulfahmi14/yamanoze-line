@@ -17,6 +17,7 @@ func _initialize() -> void:
 	test_haptics()
 	test_track_preview_matches_events()
 	test_kakekomi()
+	test_seat()
 	test_scripts_parse()
 	print("\n%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -109,6 +110,19 @@ static func run_kk(level: KakekomiLevel, kind: String, seed_value := 1) -> Kakek
 	return sim
 
 
+static func run_seat(level: SeatLevel, variant: int, kind: String, seed_value := 1, offers := true) -> SeatSim:
+	var sim := SeatSim.new(level, variant, seed_value)
+	var bot := SeatBot.new(kind, seed_value)
+	var dt := 1.0 / 60.0
+	var guard := 0
+	while not sim.finished and guard < 60 * 600:
+		if offers or not sim.can_offer():
+			bot.act(sim, dt)
+		sim.step(dt)
+		guard += 1
+	return sim
+
+
 ## Every script of the game must parse (scenes load some of them only at run time).
 func test_scripts_parse() -> void:
 	var dirs := ["res://"]
@@ -181,6 +195,75 @@ func test_kakekomi() -> void:
 	var esc := L3.first("escalator")
 	check(L3.blocked(0, esc.s0 + 1.0) and not L3.blocked(-1, esc.s0 + 1.0), "KK: escalator divider blocks lane 0 only")
 	check(is_equal_approx(L3.height_at(esc.s1 + 1.0), esc.rise), "KK: escalator climbs to the platform")
+
+
+func test_seat() -> void:
+	print("seat hunter bots:")
+	for n in range(1, SeatLevels.COUNT + 1):
+		var L := SeatLevels.get_level(n)
+		check(L.variants.size() == SeatLevels.VARIANTS, "SEAT Lv%d has %d variants" % [n, SeatLevels.VARIANTS])
+		check(L.par >= 1 and L.par < L.stop_count(), "SEAT Lv%d: par is a stop before the destination" % n)
+		for st in L.stations:
+			check(st.has("ja") and st.has("en"), "SEAT Lv%d station names in ja/en" % n)
+		var res := {}
+		for kind in ["good", "casual", "random", "idle"]:
+			var won := 0
+			var stars := 0
+			var runs := 0
+			for vi in L.variants.size():
+				var problems: Array = SeatLevels.check_variant(L, L.variants[vi])
+				check(problems.is_empty(), "SEAT Lv%d v%d is fair: %s" % [n, vi, problems])
+				for sd in 4:
+					var sim := run_seat(L, vi, kind, sd)
+					won += int(sim.result == "seated")
+					stars += sim.stars()
+					runs += 1
+			res[kind] = [won, runs, stars / float(runs)]
+		print("  Lv%d  good %d/%d (%.1f★)  casual %d/%d (%.1f★)  random %d/%d  idle %d/%d" % [
+			n, res.good[0], res.good[1], res.good[2], res.casual[0], res.casual[1], res.casual[2],
+			res.random[0], res.random[1], res.idle[0], res.idle[1]])
+		check(res.good[0] == res.good[1] and res.good[2] >= 2.6, "SEAT Lv%d: a good player sits with (almost) 3 stars" % n)
+		check(res.casual[0] >= res.casual[1] * 0.75, "SEAT Lv%d: a casual player usually sits" % n)
+		check(res.random[0] < res.good[0], "SEAT Lv%d: reading hints beats wandering" % n)
+		check(res.idle[0] == 0, "SEAT Lv%d: standing still never gets a seat" % n)
+	# rules
+	var L4 := SeatLevels.get_level(4)
+	var violations := 0
+	var given := 0
+	for vi in L4.variants.size():
+		for sd in 3:
+			violations += run_seat(L4, vi, "good", sd, false).violations
+			given += run_seat(L4, vi, "good", sd).toku
+	check(violations > 0, "SEAT: keeping your seat in front of a pregnant passenger costs the manners star")
+	check(given > 0, "SEAT: どうぞ gives your seat away")
+	var a := run_seat(SeatLevels.get_level(3), 1, "good", 2)
+	var b := run_seat(SeatLevels.get_level(3), 1, "good", 2)
+	check(a.t == b.t and a.first_seat_stop == b.first_seat_stop, "SEAT: runs are deterministic")
+	# a faker: stand in front of them during the ride, they stand up and sit back down
+	var L3 := SeatLevels.get_level(3)
+	var fooled_ok := false
+	for vi in L3.variants.size():
+		var v: Dictionary = L3.variants[vi]
+		for s in SeatSim.SEATS:
+			var spec: Dictionary = v.sitters[s]
+			if not spec.has("fake") or fooled_ok:
+				continue
+			var sim := SeatSim.new(L3, vi, 1)
+			var dt := 1.0 / 60.0
+			while not sim.finished and sim.hop < int(spec.fake) - 1:
+				sim.step(dt)
+			if sim.finished or sim.is_seated():
+				continue
+			sim.request_move(s)
+			while not sim.finished and sim.last_stop < int(spec.fake):
+				sim.step(dt)
+			for i in 120:
+				sim.step(dt)
+			check(sim.fooled == 1 and not sim.is_seated(), "SEAT: walking to a faker's seat = fooled, no seat")
+			fooled_ok = true
+	check(fooled_ok, "SEAT: Lv3 has a faker to test")
+	var idle := run_seat(SeatLevels.get_level(1), 0, "idle", 1)
+	check(idle.result == "standing" and idle.stars() == 0, "SEAT: no seat = no stars")
 
 
 # ------------------------------------------------------------------ unit
@@ -270,6 +353,13 @@ func test_translations() -> void:
 	for n in range(1, KakekomiLevels.COUNT + 1):
 		var K := KakekomiLevels.get_level(n)
 		check(keys.has(K.title_key) and keys.has(K.tip_key) and keys.has(K.train_key), "KK Lv%d keys" % n)
+	for n in range(1, SeatLevels.COUNT + 1):
+		var S := SeatLevels.get_level(n)
+		check(keys.has(S.title_key) and keys.has(S.tip_key), "SEAT Lv%d keys" % n)
+	for cue in SeatSim.CUES:
+		check(keys.has("SEAT_CUE_" + str(cue).to_upper()), "SEAT cue %s has a bubble text" % cue)
+	for kind in ["elder", "pregnant", "injured"]:
+		check(keys.has("SEAT_HINT_PRIORITY_" + kind.to_upper()), "SEAT priority %s has a hint" % kind)
 	for n in range(1, TsurikawaLevels.COUNT + 1):
 		var L := TsurikawaLevels.get_level(n)
 		check(keys.has(L.title_key) and keys.has(L.tip_key) and keys.has(L.train_type_key), "Lv%d keys" % n)

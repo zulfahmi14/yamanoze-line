@@ -8,6 +8,11 @@ extends Node3D
 ##   hair_style: "short" | "long" | "bald"   seated: bool   pose: "idle"|"phone"|"sleep"|"read"
 ##   backpack: bool   bag_color: Color   height: float (scale, ~0.94..1.06)
 ##   umbrella: Color (open umbrella)   cap: Color (station staff)   cane: bool   stoop: float (bent back)
+##   lap_bag: Color (bag on the floor, can be lifted)   lap_jacket: Color (folded on the lap)
+##   earphones: bool   maternity: bool (badge + belly)   sling: bool (arm in a sling)
+##
+## Seat Hunter! API: set_seated() stands up / sits down (animated), play_action() plays one of the
+## "I'm getting off soon" hints (see ACTIONS).
 
 const SKIN_TONES := [Color("f1cfae"), Color("e8bf98"), Color("d9a77f"), Color("f6dcc4")]
 const HAIR_TONES := [Color("1c1714"), Color("2a1f18"), Color("3b2a1e"), Color("5a5a5a"), Color("151515")]
@@ -38,6 +43,18 @@ var _fall_tween: Tween
 var _t := 0.0
 var _phase := 0.0
 var _pose := "idle"
+var _item: MeshInstance3D  # phone / book in the hand
+var _lap_bag: Node3D
+var _lap_jacket: Node3D
+var _jacket_worn: Node3D
+var _buds: Array[Node3D] = []
+var _hug := false  # arms around the bag on the lap
+var _acting := 0.0
+var _act_tween: Tween
+var _sit_tween: Tween
+
+const ACTIONS := ["pocket_phone", "jacket_on", "look_lcd", "lift_bag", "earphones_off", "close_book",
+	"look_window", "wake_up", "fidget", "shiver", "stretch"]
 
 
 func build(p_opts: Dictionary) -> Passenger:
@@ -202,6 +219,36 @@ func _accessories() -> void:
 	if opts.has("stoop"):
 		spine.rotation.x = -float(opts.stoop)
 		neck.rotation.x = float(opts.stoop) * 0.6
+	if opts.has("lap_bag"):
+		_lap_bag = Node3D.new()
+		add_child(_lap_bag)
+		var mb := MeshKit.mat(opts.lap_bag, 0.75)
+		MeshKit.add(_lap_bag, MeshKit.box(Vector3(0.32, 0.22, 0.12)), mb)
+		MeshKit.add(_lap_bag, MeshKit.cyl(0.012, 0.012, 0.16), MeshKit.mat(Color(opts.lap_bag).darkened(0.3)),
+			Vector3(0, 0.16, 0), Vector3(0, 0, PI / 2))
+		_lap_bag.position = Vector3(0.3, 0.11, -0.28)
+	if opts.has("lap_jacket"):
+		_lap_jacket = Node3D.new()
+		add_child(_lap_jacket)
+		MeshKit.add(_lap_jacket, MeshKit.box(Vector3(0.36, 0.06, 0.26)), MeshKit.mat(opts.lap_jacket, 0.9))
+		_lap_jacket.position = Vector3(0, 0.6, -0.24)
+		_jacket_worn = Node3D.new()
+		spine.add_child(_jacket_worn)
+		MeshKit.add(_jacket_worn, MeshKit.loft([Vector4(-0.1, 0.19, 0.14, 0.0), Vector4(0.3, 0.205, 0.14, -0.005),
+			Vector4(0.44, 0.22, 0.13, 0.0), Vector4(0.5, 0.17, 0.1, 0.01)], 16, false, false), MeshKit.mat(opts.lap_jacket, 0.9))
+		_jacket_worn.visible = false
+	if bool(opts.get("earphones", false)):
+		for sx in [-1.0, 1.0]:
+			var bud := MeshKit.add(head, MeshKit.sphere(0.022, 8), MeshKit.mat(Color("f4f6f8"), 0.3), Vector3(sx * 0.105, -0.01, 0.0))
+			_buds.append(bud)
+	if bool(opts.get("maternity", false)):
+		MeshKit.add(spine, MeshKit.sphere(0.15, 14), MeshKit.mat(opts.get("suit", Color("e9e4da")), 0.9),
+			Vector3(0, 0.1, -0.08), Vector3.ZERO, Vector3(0.95, 1.0, 0.9))
+		MeshKit.add(spine, MeshKit.cyl(0.035, 0.035, 0.01, 14), MeshKit.mat(Color("f29bc1"), 0.4),
+			Vector3(0.08, 0.38, -0.125), Vector3(PI / 2, 0, 0))
+	if bool(opts.get("sling", false)):
+		MeshKit.add(spine, MeshKit.box(Vector3(0.3, 0.16, 0.05)), MeshKit.mat(Color("f4f6f8"), 0.8),
+			Vector3(-0.04, 0.24, -0.16), Vector3(0, 0, 0.35))
 
 
 ## Walking / running: legs swing, arms swing opposite (unless busy), small bounce.
@@ -240,7 +287,7 @@ func _apply_pose() -> void:
 			neck.rotation.x = -0.45
 			var item := MeshKit.box(Vector3(0.075, 0.15, 0.01) if _pose == "phone" else Vector3(0.2, 0.15, 0.03))
 			var mat := MeshKit.emissive(Color("9fd3ff"), 0.6) if _pose == "phone" else MeshKit.mat(Color("e8dcc0"))
-			MeshKit.add(hand_r, item, mat, Vector3(-0.05 if _pose == "read" else -0.02, -0.07, -0.02), Vector3(-0.6, 0, 0))
+			_item = MeshKit.add(hand_r, item, mat, Vector3(-0.05 if _pose == "read" else -0.02, -0.07, -0.02), Vector3(-0.6, 0, 0))
 		"sleep":
 			neck.rotation = Vector3(-0.55, 0, 0.35)
 			shoulder_l.rotation = Vector3(0.3, 0, 0.1)
@@ -260,9 +307,10 @@ func _apply_pose() -> void:
 func _process(delta: float) -> void:
 	# breathing, tiny head motion: makes everyone feel alive
 	_t += delta
+	_acting = maxf(0.0, _acting - delta)
 	if spine and not seated:
 		spine.scale.y = 1.0 + sin(_t * 1.6 + _phase) * 0.006
-	if neck and _pose == "idle":
+	if neck and _pose == "idle" and _acting <= 0.0:
 		neck.rotation.y = sin(_t * 0.35 + _phase) * 0.12
 
 
@@ -325,3 +373,196 @@ func reset_pose() -> void:
 	if _fall_tween:
 		_fall_tween.kill()
 	rotation = Vector3(0, facing, 0)
+
+
+# ------------------------------------------------------------------ Seat Hunter! API
+
+## The rotations of the joints at rest, for the current pose / seated state / props.
+func _rest_values() -> Dictionary:
+	var r := {}
+	var stoop := float(opts.get("stoop", 0.0))
+	r[hip_l] = Vector3(1.5, 0, 0) if seated else Vector3.ZERO
+	r[hip_r] = r[hip_l]
+	r[knee_l] = Vector3(-1.45, 0, 0) if seated else Vector3.ZERO
+	r[knee_r] = r[knee_l]
+	r[spine] = Vector3(0.12 if seated else -stoop, 0, 0)
+	r[neck] = Vector3(stoop * 0.6, 0, 0)
+	r[shoulder_l] = Vector3(0.3 if seated else 0.0, 0, -0.08)
+	r[shoulder_r] = Vector3(0.3 if seated else 0.0, 0, 0.08)
+	r[elbow_l] = Vector3(0.9 if seated else 0.15, 0, 0)
+	r[elbow_r] = r[elbow_l]
+	match _pose:
+		"phone", "read":
+			var sx := 0.25 if seated else 0.35
+			r[shoulder_l] = Vector3(sx, 0, 0.12)
+			r[shoulder_r] = Vector3(sx, 0, -0.12)
+			r[elbow_l] = Vector3(1.35, 0, 0.25)
+			r[elbow_r] = Vector3(1.35, 0, -0.25)
+			r[neck] = Vector3(-0.45, 0, 0)
+		"sleep":
+			r[neck] = Vector3(-0.55, 0, 0.35)
+			r[shoulder_l] = Vector3(0.3, 0, 0.1)
+			r[shoulder_r] = Vector3(0.3, 0, -0.1)
+			r[elbow_l] = Vector3(0.9, 0, 0)
+			r[elbow_r] = Vector3(0.9, 0, 0)
+	if _hug and seated:
+		r[shoulder_l] = Vector3(0.5, 0, 0.2)
+		r[shoulder_r] = Vector3(0.5, 0, -0.2)
+		r[elbow_l] = Vector3(1.25, 0, 0.35)
+		r[elbow_r] = Vector3(1.25, 0, -0.35)
+	if bool(opts.get("sling", false)):
+		r[shoulder_l] = Vector3(0.2, 0, 0.15)
+		r[elbow_l] = Vector3(1.6, 0, 0.4)
+	return r
+
+
+func _pose_to(targets: Dictionary, dur: float) -> Tween:
+	if _act_tween:
+		_act_tween.kill()
+	_act_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for j in targets:
+		_act_tween.tween_property(j, "rotation", targets[j], dur)
+	return _act_tween
+
+
+func _settle(dur := 0.35) -> void:
+	_pose_to(_rest_values(), dur)
+
+
+## Stand up from the seat / sit down (animated). Legs, hips, back and arms move to the new rest pose.
+func set_seated(on: bool, dur := 0.5) -> void:
+	if hip_l == null:
+		return
+	seated = on
+	if _sit_tween:
+		_sit_tween.kill()
+	_sit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sit_tween.tween_property(pelvis, "position:y", 0.5 if on else 0.94, dur)
+	if not on and _lap_bag:
+		# take the bag along: it hangs from the right hand
+		_lap_bag.reparent(hand_r, false)
+		_lap_bag.position = Vector3(0, -0.15, 0)
+		_lap_bag.rotation = Vector3.ZERO
+	if not on and _lap_jacket and _lap_jacket.visible:
+		_lap_jacket.visible = false
+		if _jacket_worn:
+			_jacket_worn.visible = true
+	_hug = false if not on else _hug
+	_settle(dur)
+
+
+## Play one hint. strength 0..1 = how big the movement is (subtle levels use smaller moves).
+func play_action(action: String, strength := 1.0) -> void:
+	if neck == null:
+		return
+	var a := clampf(strength, 0.25, 1.0)
+	var side := 1.0 if _phase > PI else -1.0
+	var hold := 0.6 + a * 0.9
+	_acting = hold + 0.8
+	var r := _rest_values()
+	var tw: Tween
+	match action:
+		"pocket_phone", "close_book":
+			var t2 := r.duplicate()
+			t2[shoulder_r] = Vector3(0.05, 0, -0.35 * a)
+			t2[elbow_r] = Vector3(0.5, 0, 0)
+			t2[neck] = Vector3(0.0, 0, 0)
+			if action == "close_book":
+				t2[shoulder_l] = Vector3(0.3, 0, 0.3)
+				t2[elbow_l] = Vector3(1.5, 0, 0.5)
+			tw = _pose_to(t2, 0.35)
+			tw.chain().tween_callback(func():
+				if _item:
+					_item.visible = false
+				_pose = "idle")
+			tw.chain().tween_interval(0.25)
+			tw.chain().tween_callback(_settle)
+		"jacket_on":
+			var t2 := r.duplicate()
+			t2[shoulder_l] = Vector3(-0.5 * a, 0, -0.9 * a)
+			t2[shoulder_r] = Vector3(-0.5 * a, 0, 0.9 * a)
+			t2[elbow_l] = Vector3(1.3, 0, 0)
+			t2[elbow_r] = Vector3(1.3, 0, 0)
+			t2[spine] = r[spine] + Vector3(-0.1 * a, 0, 0)
+			tw = _pose_to(t2, 0.45)
+			tw.chain().tween_callback(func():
+				if _lap_jacket:
+					_lap_jacket.visible = false
+				if _jacket_worn:
+					_jacket_worn.visible = true)
+			tw.chain().tween_interval(0.35 * a)
+			tw.chain().tween_callback(_settle)
+		"look_lcd", "look_window":
+			var t2 := r.duplicate()
+			if action == "look_lcd":
+				t2[neck] = Vector3(0.35 * a, side * 0.7 * a, 0)
+			else:
+				t2[neck] = Vector3(0.05, side * 1.2 * a, 0)
+				t2[spine] = r[spine] + Vector3(0, side * 0.25 * a, 0)
+			tw = _pose_to(t2, 0.3)
+			tw.chain().tween_interval(hold)
+			tw.chain().tween_callback(_settle)
+		"lift_bag":
+			_hug = true
+			if _lap_bag:
+				var bt := create_tween().set_trans(Tween.TRANS_SINE)
+				bt.tween_property(_lap_bag, "position", Vector3(0, 0.66, -0.26), 0.45)
+				bt.parallel().tween_property(_lap_bag, "rotation", Vector3(0, PI / 2, 0), 0.45)
+			var t2 := r.duplicate()
+			t2[spine] = r[spine] + Vector3(0.25 * a, 0, 0)
+			t2[shoulder_r] = Vector3(0.9, 0, 0.1)
+			tw = _pose_to(t2, 0.3)
+			tw.chain().tween_callback(_settle.bind(0.3))
+		"earphones_off":
+			var t2 := r.duplicate()
+			t2[shoulder_r] = Vector3(0.6, 0, 1.0 * a + 0.4)
+			t2[elbow_r] = Vector3(2.2, 0, 0)
+			t2[neck] = Vector3(0, -0.25, 0)
+			tw = _pose_to(t2, 0.35)
+			tw.chain().tween_callback(func():
+				for b in _buds:
+					b.visible = false)
+			tw.chain().tween_interval(0.3)
+			tw.chain().tween_callback(_settle)
+		"wake_up":
+			_pose = "idle"
+			var t2 := _rest_values()
+			t2[neck] = Vector3(0.3, 0, 0)
+			t2[spine] = t2[spine] + Vector3(-0.15, 0, 0)
+			tw = _pose_to(t2, 0.12)
+			tw.chain().tween_interval(0.35)
+			tw.chain().tween_callback(func():
+				var t3 := _rest_values()
+				t3[neck] = Vector3(0.2, side * 0.8, 0)  # where are we?!
+				_pose_to(t3, 0.2).chain().tween_interval(0.6)
+				_act_tween.chain().tween_callback(_settle))
+		"fidget":
+			var t2 := r.duplicate()
+			t2[spine] = r[spine] + Vector3(0, 0, side * 0.08 * a)
+			t2[shoulder_r] = r[shoulder_r] + Vector3(0.3 * a, 0, 0)
+			tw = _pose_to(t2, 0.3)
+			tw.chain().tween_interval(0.3)
+			tw.chain().tween_callback(_settle)
+		"shiver":
+			var t2 := r.duplicate()
+			t2[shoulder_l] = Vector3(0.6, 0, 0.45)
+			t2[shoulder_r] = Vector3(0.6, 0, -0.45)
+			t2[elbow_l] = Vector3(1.7, 0, 0.3)
+			t2[elbow_r] = Vector3(1.7, 0, -0.3)
+			t2[neck] = Vector3(-0.2, 0, 0)
+			tw = _pose_to(t2, 0.25)
+			for i in 6:
+				tw.chain().tween_property(spine, "rotation:z", 0.06 * (1.0 if i % 2 == 0 else -1.0), 0.08)
+			tw.chain().tween_property(spine, "rotation:z", 0.0, 0.08)
+			tw.chain().tween_interval(0.4)
+			tw.chain().tween_callback(_settle)
+		"stretch":
+			var t2 := r.duplicate()
+			t2[shoulder_l] = Vector3(2.7 * a, 0, -0.2)
+			t2[shoulder_r] = Vector3(2.7 * a, 0, 0.2)
+			t2[elbow_l] = Vector3(0.3, 0, 0)
+			t2[elbow_r] = Vector3(0.3, 0, 0)
+			t2[spine] = r[spine] + Vector3(-0.15, 0, 0)
+			tw = _pose_to(t2, 0.4)
+			tw.chain().tween_interval(0.5)
+			tw.chain().tween_callback(_settle)

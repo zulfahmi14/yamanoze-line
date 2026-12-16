@@ -14,13 +14,14 @@ Standar aset untuk semua game (skala, warna, material, iklan, properti stasiun):
 |---|------|--------|
 | 1 | **Tsurikawa! (つり革！)**: jaga keseimbangan di kereta yang bergoyang (sensor tilt), 5 level | ✅ Bisa dimainkan (perlu tuning rasa di HP asli) |
 | 2 | **Kakekomi! (かけこみ！)**: lari dari pintu masuk stasiun ke pintu kereta sebelum pintu tertutup (satu jempol), 5 level | ✅ Bisa dimainkan (perlu tuning rasa di HP asli) |
-| 3 | **Seat Hunter! (せきとり！)**: tebak penumpang mana yang turun duluan, lalu dapatkan kursinya (tap), 5 level | 📝 Rencana: [`docs/PLAN_SEAT_HUNTER.md`](docs/PLAN_SEAT_HUNTER.md) |
+| 3 | **Seat Hunter! (せきとり！)**: tebak penumpang mana yang turun duluan, lalu dapatkan kursinya (tap), 5 level | ✅ Bisa dimainkan (perlu tuning rasa di HP asli) |
 | 4 | ??? | 🔒 Coming soon |
 
 ## Menjalankan
 
 Buka folder ini di **Godot 4.6** lalu tekan ▶ (F5). Di PC, kontrol tilt pakai keyboard: **A/D** atau **←/→** untuk miring kiri/kanan, **W/S** untuk maju/mundur (Lv4+), **Spasi** untuk berpegangan.
 Kakekomi! di PC: **Spasi/Shift** tahan = lari, **A/D** atau **←/→** = pindah jalur, **W/↑** = lompat.
+Seat Hunter! di PC: klik kursi atau **1–7** = pindah ke depan kursi itu, **A/D** atau **←/→** = geser satu kursi, **Spasi/Enter** = どうぞ (beri kursi).
 
 ### Test
 ```bash
@@ -32,7 +33,7 @@ godot --headless -s tests/run_tests.gd
 ```bash
 godot --headless -s tests/smoke.gd
 ```
-`run_tests.gd` berisi unit test, **bot player** (pemain bagus harus bisa menang di setiap level, pemain yang diam harus jatuh), cek terjemahan JP/EN, dan cek getaran lembut. `smoke.gd` membuka semua layar dan memainkan 3 level.
+`run_tests.gd` berisi unit test, **bot player** (pemain bagus harus bisa menang di setiap level, pemain yang diam harus jatuh), cek terjemahan JP/EN, dan cek getaran lembut. `smoke.gd` membuka semua layar, memainkan 3 level Tsurikawa, dan memainkan semua level Kakekomi dan Seat Hunter dengan bot.
 
 ### Build APK (Android)
 Butuh export templates Godot 4.6.2, Android SDK (platform-tools, build-tools 35, platform 35), dan debug keystore yang diatur di Editor Settings → Export → Android.
@@ -69,7 +70,11 @@ minigames/kakekomi/
              KakekomiLevels (5 stasiun), KakekomiSim (aturan: lari, stamina, tabrakan, gerbang,
              pintu), KakekomiBot (pemain komputer untuk tes), KakekomiStation (stasiun 3D),
              KakekomiWorld (orang, kamera), KakekomiGame (HUD, kontrol satu jempol), LevelSelect
+minigames/seat/
+             SeatLevels (5 rute × 3 varian), SeatSim (aturan: cue, rival, rebutan kursi, penipu,
+             penumpang prioritas, どうぞ), SeatBot (pemain komputer untuk tes), SeatWorld (gerbong
+             3D cutaway, penumpang), SeatGame (HUD, tap kursi), LevelSelect
 translations/strings.csv   semua teks en + ja
-tests/       run_tests.gd, smoke.gd, kk_tune.gd (tabel tuning Kakekomi)
+tests/       run_tests.gd, smoke.gd, kk_tune.gd / seat_tune.gd (tabel tuning)
 tools/       gen_audio.py, gen_textures.py (iklan, peta jalur, dinding, plafon, kain kursi, fasad, dll.)
 ```

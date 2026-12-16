@@ -3,6 +3,12 @@ extends Node3D
 ## The 3D world: a detailed commuter car that really travels along the route (TrackPath)
 ## through the scenery, the people inside it, lights, the passenger camera and the
 ## driver's-window camera used by the rails-ahead view.
+##
+## Options (set before build(); defaults = Tsurikawa!):
+##   doors_z      door positions along the car (4 doors = 7-seat benches like real commuter cars)
+##   cutaway      dollhouse view: no roof / ceiling and only the far (-X) side, so a camera outside
+##                the near wall can look at the bench (Seat Hunter!)
+##   with_people  build the player and the seated / standing passengers
 
 const HALF_W := 1.4
 const HEIGHT := 2.3
@@ -33,6 +39,9 @@ var _sway_cam := Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 var _level: LevelData
 var _t := 0.0
+var doors_z: Array = DOORS.duplicate()
+var cutaway := false
+var with_people := true
 
 
 func build(level: LevelData, avatar: Dictionary, motion: TrainMotion = null) -> void:
@@ -54,11 +63,12 @@ func build(level: LevelData, avatar: Dictionary, motion: TrainMotion = null) -> 
 	_build_ads()
 	_build_straps_and_racks()
 	_build_ends()
-	player = Passenger.new().build({
-		"suit": avatar.shirt, "tie": avatar.tie, "backpack": true, "skin": Passenger.SKIN_TONES[0],
-		"hair": Passenger.HAIR_TONES[0], "hair_style": "short"})
-	car.add_child(player)
-	_build_npcs(level.crowd)
+	if with_people:
+		player = Passenger.new().build({
+			"suit": avatar.shirt, "tie": avatar.tie, "backpack": true, "skin": Passenger.SKIN_TONES[0],
+			"hair": Passenger.HAIR_TONES[0], "hair_style": "short"})
+		car.add_child(player)
+		_build_npcs(level.crowd)
 	cam_rig = Node3D.new()
 	add_child(cam_rig)
 	camera = Camera3D.new()
@@ -75,6 +85,27 @@ func build(level: LevelData, avatar: Dictionary, motion: TrainMotion = null) -> 
 	front_camera.near = 0.1
 	front_camera.far = 900.0
 	front_camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	_update_transforms(0.0, Vector2.ZERO, 0.0)
+
+
+## The driver's-window camera is only put in the tree by the rails-ahead view (Tsurikawa!):
+## free it with the world when nobody used it.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(front_camera) and not front_camera.is_inside_tree():
+		front_camera.free()
+
+
+## Rebuild the track + scenery for another ride (Seat Hunter! goes station by station).
+func set_route(level: LevelData, motion: TrainMotion = null) -> void:
+	_level = level
+	if motion == null:
+		motion = TrainMotion.new(level)
+	if scenery:
+		scenery.queue_free()
+	path = TrackPath.new(motion)
+	scenery = Scenery.new()
+	add_child(scenery)
+	scenery.build(path, level)
 	_update_transforms(0.0, Vector2.ZERO, 0.0)
 
 
@@ -133,11 +164,15 @@ func _cyl(parent: Node3D, r: float, h: float, pos: Vector3, mat: Material, rot :
 	return MeshKit.add(parent, MeshKit.cyl(r, r, h, 10), mat, pos, rot)
 
 
+func _sides() -> Array:
+	return [-1.0] if cutaway else [-1.0, 1.0]
+
+
 func _segments() -> Array:
 	## [z_start, z_end] of the wall pieces between doors.
 	var out := []
 	var z := -HALF_LEN
-	for d in DOORS:
+	for d in doors_z:
 		out.append([z, d - DOOR_W * 0.5])
 		z = d + DOOR_W * 0.5
 	out.append([z, HALF_LEN])
@@ -149,11 +184,12 @@ func _build_shell() -> void:
 	_box(car, Vector3(HALF_W * 2, 0.1, HALF_LEN * 2), Vector3(0, -0.05, 0), floor_m)
 	# yellow-dotted floor strips at every door
 	var yellow := _m(Color("f2c230"), 0.6)
-	for d in DOORS:
-		for side in [-1.0, 1.0]:
+	for d in doors_z:
+		for side in _sides():
 			_box(car, Vector3(0.12, 0.012, DOOR_W), Vector3(side * (HALF_W - 0.12), 0.006, d), yellow)
 	# roof (outside) so the sun casts real window light patches inside
-	_box(car, Vector3(HALF_W * 2 + 0.2, 0.12, HALF_LEN * 2 + 0.2), Vector3(0, HEIGHT + 0.12, 0), _m(Color("c0c4c8")))
+	if not cutaway:
+		_box(car, Vector3(HALF_W * 2 + 0.2, 0.12, HALF_LEN * 2 + 0.2), Vector3(0, HEIGHT + 0.12, 0), _m(Color("c0c4c8")))
 	# under-floor body (seen from the platform at stations)
 	_box(car, Vector3(HALF_W * 2 + 0.1, 0.9, HALF_LEN * 2), Vector3(0, -0.55, 0), _m(Color("4a5057"), 0.8, 0.3))
 
@@ -168,7 +204,7 @@ func _build_windows_and_doors() -> void:
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.roughness = 0.05
 	glass.metallic_specular = 0.9
-	for side in [-1.0, 1.0]:
+	for side in _sides():
 		var x: float = side * HALF_W
 		# upper wall + green line, continuous
 		_box(car, Vector3(0.06, HEIGHT - WIN_HI, HALF_LEN * 2), Vector3(x, (HEIGHT + WIN_HI) * 0.5, 0), wall_m)
@@ -196,7 +232,7 @@ func _build_windows_and_doors() -> void:
 					var drop := 0.2 + _rng.randf() * 0.25
 					_box(car, Vector3(0.01, drop, wz1 - wz0 - 0.14), Vector3(x - side * 0.05, WIN_HI - 0.04 - drop * 0.5, (wz0 + wz1) * 0.5), blind)
 		# doors: two stainless leaves with tall windows you can see out of
-		for d in DOORS:
+		for d in doors_z:
 			var leaf_m := _m(Color("c4cad0"), 0.35, 0.7)
 			for leaf in [-1.0, 1.0]:
 				var lz: float = d + leaf * DOOR_W * 0.25
@@ -237,7 +273,7 @@ func _build_seats() -> void:
 	var base := _m(Color("3b4148"), 0.7)
 	var panel := _m(Color("dfe3e6"), 0.5, 0.2)
 	var steel := _m(Color("cfd4d8"), 0.25, 0.8)
-	for side in [-1.0, 1.0]:
+	for side in _sides():
 		for seg in _segments():
 			var z0: float = seg[0] + 0.12
 			var z1: float = seg[1] - 0.12
@@ -245,6 +281,8 @@ func _build_seats() -> void:
 			if length < 1.0:
 				continue
 			var is_priority := absf(z0) > 6.0 or absf(z1) > 9.0
+			if doors_z != DOORS:
+				is_priority = length < 2.5  # the short benches at the car ends
 			var fab := priority if is_priority else fabric
 			var sx: float = side * (HALF_W - 0.3)
 			_box(car, Vector3(0.46, 0.36, length), Vector3(sx, 0.2, (z0 + z1) * 0.5), base)
@@ -268,6 +306,15 @@ func _build_seats() -> void:
 
 
 func _build_ceiling() -> void:
+	if cutaway:
+		for z in [-4.0, 4.0]:
+			var l := OmniLight3D.new()
+			l.position = Vector3(0, 2.2, z)
+			l.omni_range = 7.0
+			l.light_energy = 0.55
+			l.light_color = Color("f4f8ff")
+			car.add_child(l)
+		return
 	var ceil_m := _m(Color("f3f5f6"), 0.8)
 	_box(car, Vector3(HALF_W * 2, 0.06, HALF_LEN * 2), Vector3(0, HEIGHT, 0), ceil_m)
 	for side in [-1.0, 1.0]:
@@ -303,7 +350,7 @@ func _build_ads() -> void:
 	var names := ["homes", "coffee", "english", "onsen", "ramen", "anime"]
 	# framed ads above the windows (both walls)
 	var k := 0
-	for side in [-1.0, 1.0]:
+	for side in _sides():
 		for seg in _segments():
 			var z0: float = seg[0] + 0.3
 			var z1: float = seg[1] - 0.3
@@ -320,7 +367,7 @@ func _build_ads() -> void:
 	# hanging ads (中吊り) over the aisle, double-sided, not right in front of the player
 	var hz := -HALF_LEN + 1.8
 	var j := 0
-	while hz < HALF_LEN - 1.0:
+	while hz < HALF_LEN - 1.0 and not cutaway:
 		if hz < -1.5 or hz > 3.5:
 			var holder := Node3D.new()
 			holder.position = Vector3(0, 2.04, hz)
@@ -342,7 +389,7 @@ func _build_straps_and_racks() -> void:
 	var band := _m(ArtStyle.LINE_GREEN, 0.7)
 	var ring_m := _m(Color("f4f4f0"), 0.35)
 	var steel := _m(Color("cfd4d8"), 0.25, 0.8)
-	for side in [-1.0, 1.0]:
+	for side in _sides():
 		_cyl(car, 0.018, HALF_LEN * 2, Vector3(side * BAR_X, 1.97, 0), steel, Vector3(PI / 2, 0, 0))
 		# bar hangers
 		var hz := -HALF_LEN + 1.0
