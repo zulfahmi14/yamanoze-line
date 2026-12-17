@@ -2,7 +2,7 @@ class_name DrawIcon
 extends Control
 ## Simple vector icons drawn in code (no image assets needed).
 
-@export_enum("stickman", "strap", "lock", "gear", "train", "door", "seat") var kind := "stickman"
+@export_enum("stickman", "strap", "lock", "gear", "train", "door", "seat", "transfer") var kind := "stickman"
 var main_color := Color("2f3b52")
 var accent_color := Color("d94a4a")
 var line_color := UI.INK
@@ -36,6 +36,8 @@ func _draw() -> void:
 			_door(o, s)
 		"seat":
 			_seat(o, s)
+		"transfer":
+			_transfer(o, s)
 
 
 func _stickman(o: Vector2, s: float) -> void:
@@ -134,3 +136,26 @@ func _seat(o: Vector2, s: float) -> void:
 	draw_circle(o + Vector2(s * 0.66, s * 0.1), s * 0.025, accent_color)
 	# floor line
 	draw_line(o + Vector2(s * 0.06, s * 0.88), o + Vector2(s * 0.94, s * 0.88), Color("9aa3ab"), s * 0.03)
+
+
+func _transfer(o: Vector2, s: float) -> void:
+	## A little route map: two lines crossing at a transfer station, the route drawn over them.
+	var w := s * 0.1
+	var a := Color("1fa59a")
+	var b := Color("e8842c")
+	draw_polyline(PackedVector2Array([o + Vector2(s * 0.2, s * 0.92), o + Vector2(s * 0.2, s * 0.5),
+		o + Vector2(s * 0.5, s * 0.2), o + Vector2(s * 0.92, s * 0.2)]), a, w, true)
+	draw_polyline(PackedVector2Array([o + Vector2(s * 0.08, s * 0.5), o + Vector2(s * 0.5, s * 0.5),
+		o + Vector2(s * 0.8, s * 0.8), o + Vector2(s * 0.8, s * 0.95)]), b, w, true)
+	# the chosen route (dashed white over the lines)
+	var route := [o + Vector2(s * 0.2, s * 0.9), o + Vector2(s * 0.2, s * 0.5), o + Vector2(s * 0.5, s * 0.5),
+		o + Vector2(s * 0.5, s * 0.2), o + Vector2(s * 0.88, s * 0.2)]
+	for i in route.size() - 1:
+		draw_dashed_line(route[i], route[i + 1], Color.WHITE, s * 0.035, s * 0.06, true)
+	for p in [Vector2(0.2, 0.5), Vector2(0.5, 0.5), Vector2(0.5, 0.2)]:
+		draw_circle(o + p * s, s * 0.085, Color.WHITE)
+		draw_arc(o + p * s, s * 0.085, 0, TAU, 24, UI.INK, s * 0.03, true)
+	# the office flag
+	draw_line(o + Vector2(s * 0.9, s * 0.2), o + Vector2(s * 0.9, s * 0.02), UI.INK, s * 0.03, true)
+	draw_colored_polygon(PackedVector2Array([o + Vector2(s * 0.9, s * 0.02), o + Vector2(s * 0.99, s * 0.06),
+		o + Vector2(s * 0.9, s * 0.11)]), accent_color)

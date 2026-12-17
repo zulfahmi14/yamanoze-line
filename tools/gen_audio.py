@@ -426,6 +426,38 @@ def seat_hunter():
     save_wav("kind.wav", kind(), 0.55)
 
 
+def snap():
+    """tiny wooden 'tick' when the route snaps to the next station."""
+    n = int(0.09 * SR)
+    t = np.arange(n) / SR
+    tone = np.sin(2 * np.pi * 1350 * t) * exp_env(n, 0.018)
+    knock = bp(rng.standard_normal(n), 1800, 4200) * exp_env(n, 0.006) * 0.6
+    return tone + knock
+
+
+def stamp():
+    """rubber stamp on paper (遅延証明書): thud + paper slap."""
+    n = int(0.35 * SR)
+    thud = lp(rng.standard_normal(n), 220) * exp_env(n, 0.04) * 3.0
+    slap = bp(rng.standard_normal(n), 900, 5000) * exp_env(n, 0.012)
+    return thud + slap
+
+
+def paper():
+    """soft paper rustle (announcement board flip)."""
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    noise = bp(rng.standard_normal(n), 2500, 9000)
+    flutter = 0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 11 * t))
+    return noise * flutter * env_adsr(n, 0.03, 0.1, 0.6, 0.25) * 0.6
+
+
+def norikae():
+    save_wav("snap.wav", snap(), 0.4)
+    save_wav("stamp.wav", stamp(), 0.8)
+    save_wav("paper.wav", paper(), 0.4)
+
+
 def main():
     save_wav("click.wav", click(), 0.5)
     save_wav("joint.wav", joint(), 0.8)
@@ -450,6 +482,7 @@ def main():
     save_ogg("station_loop.ogg", station_loop(), 0.5)
     save_ogg("rain_loop.ogg", rain_loop(), 0.55)
     seat_hunter()
+    norikae()
     print("audio written to", os.path.abspath(OUT))
 
 

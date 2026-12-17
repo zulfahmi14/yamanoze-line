@@ -46,6 +46,11 @@ func _build() -> void:
 	hrow.add_child(test)
 	list.add_child(hrow)
 
+	# Norikae Dash!: relaxed planning (the clock never runs while you look at the map)
+	list.add_child(UI.label(tr("SET_NORIKAE_RELAX"), 28, UI.INK_SOFT, true))
+	list.add_child(_choice_row([[false, tr("HAPTICS_OFF")], [true, tr("SET_ON")]], bool(GameState.settings.norikae_relax),
+		func(v): GameState.settings.norikae_relax = v; GameState.save_game(); _build()))
+
 	# Volume
 	list.add_child(UI.label(tr("SET_MUSIC"), 28, UI.INK_SOFT, true))
 	list.add_child(_slider(0.0, 1.0, float(GameState.settings.music_volume), func(v):

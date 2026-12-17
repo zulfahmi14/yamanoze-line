@@ -22,6 +22,7 @@ var settings := {
 	"haptics": 1,  # Haptics.Mode: 0 off, 1 soft, 2 normal
 	"music_volume": 0.7,
 	"sfx_volume": 1.0,
+	"norikae_relax": false,  # Norikae Dash!: the clock always stops while you plan
 }
 ## progress[game_id][level_number as String] = best stars (0..3)
 var progress := {}
@@ -46,7 +47,8 @@ func _register_minigames() -> void:
 		"res://minigames/kakekomi/LevelSelect.tscn", Color("e8743b"), false, 5, "door"))
 	minigames.append(MiniGameInfo.create("seat", "GAME_SEAT", "GAME_SEAT_DESC",
 		"res://minigames/seat/LevelSelect.tscn", Color("2f8fdc"), false, 5, "seat"))
-	minigames.append(MiniGameInfo.create("transfer", "GAME_LOCKED", "COMING_SOON", "", Color("8a8f98"), true, 0))
+	minigames.append(MiniGameInfo.create("transfer", "GAME_NORIKAE", "GAME_NORIKAE_DESC",
+		"res://minigames/transfer/LevelSelect.tscn", Color("8b5cd6"), false, 5, "transfer"))
 
 
 func has_profile() -> bool:

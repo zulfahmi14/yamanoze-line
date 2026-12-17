@@ -195,3 +195,84 @@ SEAT_HINT_TIRED,Your legs are tired: you walk slower. Find a seat!,足がつか�
 SEAT_EXHAUSTED,Can't stand...,もう立てない…
 SEAT_EXHAUSTED_HINT,Your legs gave up before you found a seat,座る前に足が限界に…
 SEAT_RESULT_EXHAUSTED,Exhausted...,ヘトヘト…
+GAME_NORIKAE,Norikae Dash!,のりかえダッシュ！
+GAME_NORIKAE_DESC,Plan the fastest transfer route and beat the office bell,最速の乗り換えルートで始業に間に合え
+SET_NORIKAE_RELAX,Norikae Dash!: stop the clock while I plan,のりかえダッシュ！: 計画中は時計を止める
+NK_DEADLINE_FMT,Work %s,出社 %s
+NK_LINE_G,Garden Line,ガーデン線
+NK_LINE_R,River Line,リバー線
+NK_LINE_B,Bay Line,ベイ線
+NK_LINE_H,Harbor Line,ハーバー線
+NK_LINE_Y,Yamanoze Loop,やまのぜ環状線
+NK_KIND_LOCAL,Local,各停
+NK_KIND_SEMI,Semi-Exp,準急
+NK_KIND_EXPRESS,Express,急行
+NK_KIND_RAPID,Rapid,快速
+NK_LV1_TITLE,Local or Express?,各停か急行か
+NK_LV1_TIP,"Draw your route on the map, then pick a train on the board. At Sangen-jaya the Express overtakes the Local: change across the platform!",地図をなぞってルートを作り、発車案内で電車を選ぼう。三軒茶屋で急行が各停を追い越す。同じホームで乗り換え！
+NK_LV2_TITLE,Change at Shibuya,渋谷で乗り換え
+NK_LV2_TIP,Changing lines at Shibuya is a long walk. A faster train only helps if it gets you there first.,渋谷の乗り換えは歩く距離が長い。速い電車が本当に早く着くか考えよう。
+NK_LV3_TITLE,Pick Your Car,乗車位置を選べ
+NK_LV3_TIP,Ride in the car by the stairs and your transfer is quicker. The Garden Express is packed at Mizonokuchi.,階段に近い号車に乗れば乗り換えが速い。溝の口ではガーデン線の急行が満員。
+NK_LV4_TITLE,Rainy-Day Delays,雨の日の遅延
+NK_LV4_TIP,The clock keeps running while you plan. Watch the news on the board and change your route in time.,計画中も時計は進む。遅延情報を見て、早めにルートを変えよう。
+NK_LV5_TITLE,Rush-Hour Master,ラッシュの達人
+NK_LV5_TIP,"Every line is running, and something will go wrong. The usual way is not always the fastest.",全路線が使える。でも何かが起きる。いつもの道が最速とは限らない。
+NK_INTRO_TIMES,Leave %s → at work by %s (%d min walk from the station),出発 %s → 出社 %s（駅から徒歩%d分）
+NK_NEWS_DELAY,%s: trains from %s running %d min late,%s %s駅で%d分遅れ
+NK_NEWS_SUSPEND,%s: no trains beyond %s,%s %sより先 運転見合わせ
+NK_NEWS_FULL,%s %s is packed at %s (can't board),%s %sは%sで満員（乗れません）
+NK_CLOCK_RUNS,The clock keeps running while you plan!,計画中も時計は進みます！
+NK_STAR1,Get to work on time (a delay certificate also counts),間に合う（遅延証明書もOK）
+NK_STAR2,"Smart route: within 1 min of the best, no hint",賢いルート：ベストから1分以内・ヒントなし
+NK_STAR3,No running for the doors,駆け込み乗車をしない
+NK_UNDO,Undo,もどす
+NK_CANCEL,Stop,やめる
+NK_HINT,Hint,ヒント
+NK_GO,Go!,出発！
+NK_GO_RUSH,Run for it!,走る！
+NK_WALKING,To the platform…,ホームへ…
+NK_RIDING,On the train,乗車中
+NK_ROUTE_EMPTY,Tap or drag stations on the map to draw your route,地図の駅をタップ・なぞってルートを作ろう
+NK_LED_DEADLINE,Work %s · %d min left,出社 %s あと%d分
+NK_LED_ETA,ETA %s,到着予想 %s
+NK_BOARD_TITLE,%s Departures,%s 発車案内
+NK_BOARD_RIDING,On board,乗車中
+NK_BOARD_NONE,No trains for this route,この区間の電車はありません
+NK_BOARD_DEST,for %s,%s行
+NK_BOARD_NEXT,Next: %s  arr. %s,次は %s  %s着
+NK_BOARD_OFF,Get off: %s  arr. %s,降車 %s  %s着
+NK_BOARD_TAP_OFF,Tap a stop on the map to get off there,地図の駅をタップで降車駅を変更
+NK_TAG_PASS,Passes,通過
+NK_TAG_FULL,Full,満員
+NK_TAG_RUSH,Run!,走れば
+NK_TAG_DELAY,Late +%d,遅れ+%d
+NK_TAG_CUT,Ends early,途中止
+NK_CARS_HINT,Your car (乗車位置): tap to move,乗車位置：タップで移動
+NK_CARS_STAIRS,Change at %s to the %s: car %d is by the stairs,%sで%sへ：%d号車が階段の近く
+NK_HINT_DRAW,"Tap your station, then the next stations toward the office",今いる駅から会社の駅まで、駅を順にタップしよう
+NK_HINT_BOARD,"Route done! Pick a train on the board, then Go!",ルート完成！発車案内で電車を選んで出発！
+NK_HINT_CARS,Pick the car by the stairs for a faster transfer,階段に近い号車を選ぶと乗り換えが速い
+NK_HINT_RUSH,You'd have to run for that one (no manners star),その電車は駆け込みになる（マナーの★なし）
+NK_HINT_PLAN_MORE,Where next? Draw the rest of your route,次はどこへ？ルートの続きを作ろう
+NK_HINT_USED,The route finder took over (no smart star),ルート検索を使った（賢さの★なし）
+NK_LEFT,Your train left. The next one is selected,電車が行ってしまった。次の電車を選びました
+NK_MISSED,Missed it!,乗り遅れ！
+NK_CANCELLED,That train isn't coming. Choose again,その電車は来ません。選び直そう
+NK_KAKEKOMI,Made it!,セーフ！
+NK_KAKEKOMI_HINT,Running for the doors is dangerous…,駆け込み乗車は危険です…
+NK_TERMINATED,This train ends at %s. Everybody off!,この電車は%sまでです
+NK_CHANGE,Change to the %s,%sに乗り換え
+NK_GET_OFF_AT,You'll get off at %s,%sで降ります
+NK_ANNOUNCE,Service news!,運行情報
+NK_POP_ONTIME,On time!,間に合った！
+NK_POP_CERT,Delay certificate,遅延証明書
+NK_POP_LATE,Late…,遅刻…
+NK_RESULT_ONTIME,On time!,定時に到着！
+NK_RESULT_CERT,"Late, but with a certificate",遅延証明書で セーフ
+NK_RESULT_LATE,Late for work…,遅刻…
+NK_CERT_INFO,"Your train was %d min late, so the station gave you a delay certificate.",電車が%d分遅れたので、駅で遅延証明書をもらえた。
+NK_SPARE,%d min to spare,余裕 %d分
+NK_LATE_BY,%d min late,%d分遅刻
+NK_STATS,At work %s (%s) · %d changes · %d min walking,出社 %s（%s）・乗換 %d回・徒歩 %d分
+NK_BEST_ROUTE,Best this morning (%s): %s,今朝のベスト（%s）：%s

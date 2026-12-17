@@ -311,3 +311,33 @@ minigames/transfer/
 - **Teman sekantor**: dua avatar dengan rumah berbeda harus tiba bersamaan di stasiun pertemuan.
 - **Kereta pertama (始発)**: menunggu satu kereta untuk dapat kursi (menyambung ke Seat Hunter).
 - **Kartu stasiun**: kumpulkan cap (駅スタンプ) dari setiap stasiun transfer yang dipakai.
+
+---
+
+## 14. Status Implementasi
+
+N1–N5 sudah dibuat (versi 0.4.0). Yang berbeda dari rencana di atas:
+
+- **Jaringan**: semua jalur hanya berjalan ke arah kota (inbound), jadi tidak pernah perlu kembali. Karena itu kantor Lv4 dipindah dari Gotanda ke **Tamachi** (Gotanda hanya bisa dicapai dari Shibuya). River Line juga berhenti di Kaminoge dan Togoshi-koen, Harbor Line di Den-en-chofu. Jenis kereta: Local, Semi-express (G), Express (G, R, H), Rapid (B). Tidak ada Limited express.
+- **Nama file**: `NorikaeMap.gd` (peta), `NorikaeBoard.gd` (papan LED, 4 baris), `NorikaeCars.gd` (strip gerbong). Semua digambar dengan `_draw()`.
+- **Solver**: Connection Scan (semua kereta diurutkan menurut jam berangkat), bukan graf Dijkstra. Hasilnya sama, kodenya lebih pendek. **Par** = waktu tiba bot `planner` (memakai solver setiap kali ada pengumuman, tidak pernah lari), jadi par tidak bisa melihat masa depan.
+- **Bot**: `planner`, `greedy` (rute terpendek di peta + kereta tercepat di rute itu), `naive` (kereta pertama yang lewat), `idle`. Tidak ada bot `solver` terpisah.
+- **Kejadian**: `delay` (kereta yang berangkat dari stasiun X dalam rentang jam tertunda N menit), `suspend` (kereta berhenti di stasiun X, tidak lanjut), `full` (kereta jenis tertentu penuh di stasiun X, selalu diketahui, papan menulis 満員). Pengumuman muncul di LED, peta (⚠ +N) dan papan.
+- **Jam**: berhenti saat merencanakan di Lv1–3. Di Lv4–5 tetap berjalan (1 menit game per 6 detik). Opsi Settings baru **"Norikae Dash!: hentikan jam saat merencanakan"** (`GameState.settings.norikae_relax`). Saat berjalan ke peron / menunggu: 0.45 dtk per menit, saat di kereta: 0.9 dtk per menit (time-lapse).
+- **Kontrol**: tap atau drag dari stasiun ke stasiun di peta (tap stasiun yang sudah dilewati rute = memendekkan rute), tap baris papan = pilih kereta, tap gerbong = 乗車位置, tombol もどす / ヒント / 出発！ / II. Saat di kereta, tap stasiun berikutnya di peta = turun di sana. Saat menunggu, もどす berubah jadi やめる (kembali merencanakan).
+- **駆け込み**: kereta yang hanya bisa dikejar dengan lari diberi tag 「走れば」 di papan. Kalau dipilih, tombol jadi 「走る！」, jalan kaki ×0.6, dan bintang Sopan hilang.
+- **遅延証明書**: kalau terlambat tetapi pernah naik kereta yang terlambat ≥ 5 menit, hasilnya "遅延証明書で セーフ" (⭐ pertama tetap dapat, ⭐ Pintar tidak).
+- **Layar hasil**: jam tiba, menit sisa / terlambat, jumlah transfer, menit jalan kaki, bintang, dan **rute terbaik pagi itu** (rute bot planner).
+- **Suara baru (sintetis)**: `snap` (rute snap ke stasiun), `stamp` (遅延証明書), `paper` (pengumuman), fungsi `norikae()` di `tools/gen_audio.py`.
+- **Tuning** (`tests/norikae_tune.gd`, menit sisa rute terbaik per varian / hasil bot greedy):
+
+  | Lv | Rute | Jam masuk | Sisa (v0/v1/v2) | Greedy |
+  |---|---|---|---|---|
+  | 1 | 駒沢大学 → 渋谷 | 8:45 | 9 / 9 / 9 | tepat waktu, ⭐2 (tidak pindah ke Express) |
+  | 2 | 用賀 → 恵比寿 | 8:45 | 7 / 7 / 7 | ⭐3 |
+  | 3 | 溝の口 → 品川 | 8:50 | 6 / 6 / 6 | ⭐2 |
+  | 4 | 鷺沼 → 田町 | 8:50 | 4 / 9 / 8 | ⭐3 / ⭐2 / ⭐2 |
+  | 5 | 武蔵小杉 → 新橋 | 8:55 | 3 / 2 / 10 | terlambat / 遅延証明書 / ⭐2 |
+
+  `run_tests.gd` mengecek: setiap varian tepat waktu ⭐3 untuk planner, varian tersulit tiap level 2–10 menit dan tidak lebih mudah dari level sebelumnya, greedy kehilangan bintang di ≥ 2/3 varian Lv3–5, dan diam tidak pernah tepat waktu.
+- **Belum**: 接続 (kereta menunggu transfer), 番線変更, simpan/lanjut di tengah level, animasi denah transfer, jendela 3D saat naik kereta (N6), titik hujan 2D, tombol tahan untuk mempercepat waktu.

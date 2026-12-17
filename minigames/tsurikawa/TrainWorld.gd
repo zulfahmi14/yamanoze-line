@@ -534,8 +534,15 @@ func update_world(delta: float, push: Vector2, t: float, joint_kick: float) -> v
 	var speed := speed_factor(t, _level.duration)
 	# straps & hanging ads: damped pendulums pushed the same way as the passengers
 	var target := push * 0.07
-	_strap_vel += ((target - _strap_angle) * 30.0 - _strap_vel * 3.0) * delta
-	_strap_angle += _strap_vel * delta
+	# small steps: one long frame (slow phone, fast-forward) must not make the spring blow up
+	var steps := clampi(int(ceil(delta / 0.02)), 1, 30)
+	var h := delta / steps
+	for k in steps:
+		_strap_vel += ((target - _strap_angle) * 30.0 - _strap_vel * 3.0) * h
+		_strap_angle += _strap_vel * h
+	if not (_strap_angle.is_finite() and _strap_vel.is_finite()):
+		_strap_angle = Vector2.ZERO
+		_strap_vel = Vector2.ZERO
 	for i in straps.size():
 		var s := straps[i]
 		var wobble := sin(_t * 3.0 + i * 0.7) * 0.02 * speed
