@@ -132,3 +132,147 @@ KK_HINT_BRANCH,%s platform: keep %s!,%sのホームは%s！
 KK_HINT_PLATFORM,Platform: stay off the yellow tactile line,ホームでは黄色い点字ブロックの上を走らないで
 KK_LEFT,left,左
 KK_RIGHT,right,右
+GAME_SEAT,Seat Hunter!,せきとり！
+GAME_SEAT_DESC,Guess who gets off next and grab the seat,次に降りる人を見ぬいて席をゲット
+SEAT_LV1_TITLE,First seat hunt,はじめての席とり
+SEAT_LV2_TITLE,Books and earphones,本とイヤホン
+SEAT_LV3_TITLE,The fakers,フェイクに注意
+SEAT_LV4_TITLE,Rainy day manners,雨の日のマナー
+SEAT_LV5_TITLE,Rush hour veteran,ラッシュのベテラン
+SEAT_LV1_TIP,"Watch the people sitting: putting the phone away, a jacket going on or a bag in hand means ""I'm getting off"". Tap the seat in front of them before the doors open!",座っている人をよく見よう。スマホをしまう・上着を着る・カバンを持つのは「降ります」のサイン。ドアが開く前にその人の前の席をタップ！
+SEAT_LV2_TIP,"Fewer bubbles now. Closing a book or taking out earphones also means ""next stop"". The other people standing are watching too!",吹き出しは少なめ。本を閉じる・イヤホンを外すのも「次で降ります」のサイン。立っているほかの人もねらっているよ！
+SEAT_LV3_TIP,"No more bubbles. Some people stand up just to stretch, then sit back down: no hint before, no seat! Someone waking up with a jolt is getting off.",吹き出しはなし。のびをするだけで、また座る人も。サインなしで立つ人はフェイク！ハッと目をさました人は降りるよ。
+SEAT_LV4_TIP,"Couples: when one gets off, the other slides over, so the free seat is the one next to them! If someone who needs a seat stands in front of you, tap どうぞ.",カップルは、ひとりが降りるともうひとりがつめるので、空くのはとなりの席！席が必要な人が前に来たら「どうぞ」をタップ。
+SEAT_LV5_TIP,"Rush hour: fast rivals and very subtle hints. Cold air-con makes people put on a jacket without getting off. Be kind, be quick.",ラッシュアワー。ライバルは速く、サインはとても小さい。冷房が寒くて上着を着るだけの人も。やさしく、すばやく。
+SEAT_STOPS_FMT,%d stops,%d駅
+SEAT_STAR1,Be seated at the end of the ride,終点で座っている
+SEAT_STAR2,Sit by stop %d (%s),%d駅目（%s）までに座る
+SEAT_STAR3,"Manners: give your seat to those who need it, get fooled at most once",マナー：必要な人に席をゆずる・フェイクにだまされるのは1回まで
+SEAT_GO,Departing,発車
+SEAT_OFFER,どうぞ,どうぞ
+SEAT_THANKS,Thank you!,ありがとう！
+SEAT_SAT,Got a seat!,座れた！
+SEAT_LOST,Taken...,取られた…
+SEAT_FOOLED,Fake!,フェイク！
+SEAT_LED_NEXT,Next: %s  %ds,次は %s  %d秒
+SEAT_LED_DOORS,%s - doors open,%s  ドアが開きます
+SEAT_ANNOUNCE,Arriving at %s soon,まもなく %s
+SEAT_STATUS_STANDING,Standing · %d stops left,立っている・あと%d駅
+SEAT_STATUS_SEATED,Seated! Watch for people who need a seat,着席中！席が必要な人に気をつけて
+SEAT_STATUS_OFFER,Give your seat? %d,席をゆずる？ %d
+SEAT_HINT_START,Tap a seat (or the pads below) to stand in front of it,席（または下のパッド）をタップしてその前へ移動
+SEAT_HINT_DOORS,"Doors open: if the person in front of you gets off, you sit!",ドアが開いた！目の前の人が降りたら座れる！
+SEAT_HINT_FAKE,Careful: someone stood up without any hint... a faker?,注意：サインなしで立った人…フェイクかも？
+SEAT_HINT_PRIORITY_ELDER,An elderly passenger got on,お年寄りが乗ってきた
+SEAT_HINT_PRIORITY_PREGNANT,A pregnant passenger got on,妊婦さんが乗ってきた
+SEAT_HINT_PRIORITY_INJURED,A passenger with an injured arm got on,腕をけがした人が乗ってきた
+SEAT_HINT_OFFER,They need a seat more than you: tap どうぞ!,あなたより席が必要な人：「どうぞ」をタップ！
+SEAT_HINT_NO_OFFER,You didn't give your seat (no manners ★),席をゆずらなかった（マナー★なし）
+SEAT_NAP,A seat at last... zzz,やっと座れた…zzz
+SEAT_ARRIVED,Arrived at %s,%sに到着
+SEAT_STOOD_ALL_WAY,Stood the whole way...,ずっと立ったまま…
+SEAT_RESULT_SEATED,Seat secured!,着席成功！
+SEAT_RESULT_STANDING,No seat this time,今回は座れず…
+SEAT_STATS,Sat at: %s   Seats given: %d   Fooled: %d,座れた駅：%s   ゆずった：%d   だまされた：%d
+SEAT_TOKU,Good deed +%d ♥,いいこと +%d ♥
+SEAT_CUE_POCKET_PHONE,Phone away,スマホをしまった
+SEAT_CUE_JACKET_ON,Jacket on,上着を着た
+SEAT_CUE_LOOK_LCD,Checks the screen,案内表示を見た
+SEAT_CUE_LIFT_BAG,Bag in hand,カバンを持った
+SEAT_CUE_EARPHONES_OFF,Earphones out,イヤホンを外した
+SEAT_CUE_CLOSE_BOOK,Closes the book,本を閉じた
+SEAT_CUE_LOOK_WINDOW,Looks outside,外を見た
+SEAT_CUE_WAKE_UP,Wakes up!,ハッ！
+SEAT_CUE_FIDGET,Fidgets,そわそわ
+SEAT_CUE_SHIVER,Feels cold,さむい…
+SEAT_CUE_STRETCH,Stretches,のびー
+SEAT_STAMINA_INFO,Your legs: about %d s of standing · sitting recharges %s,足の体力：立っていられるのは約%d秒・座ると%s回復
+SEAT_RECHARGE_FAST,fast,すぐ
+SEAT_RECHARGE_NORMAL,steadily,ふつうに
+SEAT_RECHARGE_SLOW,slowly,ゆっくり
+SEAT_TIRED,Haa...,ハァ…
+SEAT_HINT_TIRED,Your legs are tired: you walk slower. Find a seat!,足がつかれてきた…歩くのもおそい。早く座ろう！
+SEAT_EXHAUSTED,Can't stand...,もう立てない…
+SEAT_EXHAUSTED_HINT,Your legs gave up before you found a seat,座る前に足が限界に…
+SEAT_RESULT_EXHAUSTED,Exhausted...,ヘトヘト…
+GAME_NORIKAE,Norikae Dash!,のりかえダッシュ！
+GAME_NORIKAE_DESC,Plan the fastest transfer route and beat the office bell,最速の乗り換えルートで始業に間に合え
+SET_NORIKAE_RELAX,Norikae Dash!: stop the clock while I plan,のりかえダッシュ！: 計画中は時計を止める
+NK_DEADLINE_FMT,Work %s,出社 %s
+NK_LINE_G,Garden Line,ガーデン線
+NK_LINE_R,River Line,リバー線
+NK_LINE_B,Bay Line,ベイ線
+NK_LINE_H,Harbor Line,ハーバー線
+NK_LINE_Y,Yamanoze Loop,やまのぜ環状線
+NK_KIND_LOCAL,Local,各停
+NK_KIND_SEMI,Semi-Exp,準急
+NK_KIND_EXPRESS,Express,急行
+NK_KIND_RAPID,Rapid,快速
+NK_LV1_TITLE,Local or Express?,各停か急行か
+NK_LV1_TIP,"Draw your route on the map, then pick a train on the board. At Sangen-jaya the Express overtakes the Local: change across the platform!",地図をなぞってルートを作り、発車案内で電車を選ぼう。三軒茶屋で急行が各停を追い越す。同じホームで乗り換え！
+NK_LV2_TITLE,Change at Shibuya,渋谷で乗り換え
+NK_LV2_TIP,Changing lines at Shibuya is a long walk. A faster train only helps if it gets you there first.,渋谷の乗り換えは歩く距離が長い。速い電車が本当に早く着くか考えよう。
+NK_LV3_TITLE,Pick Your Car,乗車位置を選べ
+NK_LV3_TIP,Ride in the car by the stairs and your transfer is quicker. The Garden Express is packed at Mizonokuchi.,階段に近い号車に乗れば乗り換えが速い。溝の口ではガーデン線の急行が満員。
+NK_LV4_TITLE,Rainy-Day Delays,雨の日の遅延
+NK_LV4_TIP,The clock keeps running while you plan. Watch the news on the board and change your route in time.,計画中も時計は進む。遅延情報を見て、早めにルートを変えよう。
+NK_LV5_TITLE,Rush-Hour Master,ラッシュの達人
+NK_LV5_TIP,"Every line is running, and something will go wrong. The usual way is not always the fastest.",全路線が使える。でも何かが起きる。いつもの道が最速とは限らない。
+NK_INTRO_TIMES,Leave %s → at work by %s (%d min walk from the station),出発 %s → 出社 %s（駅から徒歩%d分）
+NK_NEWS_DELAY,%s: trains from %s running %d min late,%s %s駅で%d分遅れ
+NK_NEWS_SUSPEND,%s: no trains beyond %s,%s %sより先 運転見合わせ
+NK_NEWS_FULL,%s %s is packed at %s (can't board),%s %sは%sで満員（乗れません）
+NK_CLOCK_RUNS,The clock keeps running while you plan!,計画中も時計は進みます！
+NK_STAR1,Get to work on time (a delay certificate also counts),間に合う（遅延証明書もOK）
+NK_STAR2,"Smart route: within 1 min of the best, no hint",賢いルート：ベストから1分以内・ヒントなし
+NK_STAR3,No running for the doors,駆け込み乗車をしない
+NK_UNDO,Undo,もどす
+NK_CANCEL,Stop,やめる
+NK_HINT,Hint,ヒント
+NK_GO,Go!,出発！
+NK_GO_RUSH,Run for it!,走る！
+NK_WALKING,To the platform…,ホームへ…
+NK_RIDING,On the train,乗車中
+NK_ROUTE_EMPTY,Tap or drag stations on the map to draw your route,地図の駅をタップ・なぞってルートを作ろう
+NK_LED_DEADLINE,Work %s · %d min left,出社 %s あと%d分
+NK_LED_ETA,ETA %s,到着予想 %s
+NK_BOARD_TITLE,%s Departures,%s 発車案内
+NK_BOARD_RIDING,On board,乗車中
+NK_BOARD_NONE,No trains for this route,この区間の電車はありません
+NK_BOARD_DEST,for %s,%s行
+NK_BOARD_NEXT,Next: %s  arr. %s,次は %s  %s着
+NK_BOARD_OFF,Get off: %s  arr. %s,降車 %s  %s着
+NK_BOARD_TAP_OFF,Tap a stop on the map to get off there,地図の駅をタップで降車駅を変更
+NK_TAG_PASS,Passes,通過
+NK_TAG_FULL,Full,満員
+NK_TAG_RUSH,Run!,走れば
+NK_TAG_DELAY,Late +%d,遅れ+%d
+NK_TAG_CUT,Ends early,途中止
+NK_CARS_HINT,Your car (乗車位置): tap to move,乗車位置：タップで移動
+NK_CARS_STAIRS,Change at %s to the %s: car %d is by the stairs,%sで%sへ：%d号車が階段の近く
+NK_HINT_DRAW,"Tap your station, then the next stations toward the office",今いる駅から会社の駅まで、駅を順にタップしよう
+NK_HINT_BOARD,"Route done! Pick a train on the board, then Go!",ルート完成！発車案内で電車を選んで出発！
+NK_HINT_CARS,Pick the car by the stairs for a faster transfer,階段に近い号車を選ぶと乗り換えが速い
+NK_HINT_RUSH,You'd have to run for that one (no manners star),その電車は駆け込みになる（マナーの★なし）
+NK_HINT_PLAN_MORE,Where next? Draw the rest of your route,次はどこへ？ルートの続きを作ろう
+NK_HINT_USED,The route finder took over (no smart star),ルート検索を使った（賢さの★なし）
+NK_LEFT,Your train left. The next one is selected,電車が行ってしまった。次の電車を選びました
+NK_MISSED,Missed it!,乗り遅れ！
+NK_CANCELLED,That train isn't coming. Choose again,その電車は来ません。選び直そう
+NK_KAKEKOMI,Made it!,セーフ！
+NK_KAKEKOMI_HINT,Running for the doors is dangerous…,駆け込み乗車は危険です…
+NK_TERMINATED,This train ends at %s. Everybody off!,この電車は%sまでです
+NK_CHANGE,Change to the %s,%sに乗り換え
+NK_GET_OFF_AT,You'll get off at %s,%sで降ります
+NK_ANNOUNCE,Service news!,運行情報
+NK_POP_ONTIME,On time!,間に合った！
+NK_POP_CERT,Delay certificate,遅延証明書
+NK_POP_LATE,Late…,遅刻…
+NK_RESULT_ONTIME,On time!,定時に到着！
+NK_RESULT_CERT,"Late, but with a certificate",遅延証明書で セーフ
+NK_RESULT_LATE,Late for work…,遅刻…
+NK_CERT_INFO,"Your train was %d min late, so the station gave you a delay certificate.",電車が%d分遅れたので、駅で遅延証明書をもらえた。
+NK_SPARE,%d min to spare,余裕 %d分
+NK_LATE_BY,%d min late,%d分遅刻
+NK_STATS,At work %s (%s) · %d changes · %d min walking,出社 %s（%s）・乗換 %d回・徒歩 %d分
+NK_BEST_ROUTE,Best this morning (%s): %s,今朝のベスト（%s）：%s

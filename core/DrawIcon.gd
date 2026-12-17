@@ -2,7 +2,7 @@ class_name DrawIcon
 extends Control
 ## Simple vector icons drawn in code (no image assets needed).
 
-@export_enum("stickman", "strap", "lock", "gear", "train", "door") var kind := "stickman"
+@export_enum("stickman", "strap", "lock", "gear", "train", "door", "seat", "transfer") var kind := "stickman"
 var main_color := Color("2f3b52")
 var accent_color := Color("d94a4a")
 var line_color := UI.INK
@@ -34,6 +34,10 @@ func _draw() -> void:
 			_train(o, s)
 		"door":
 			_door(o, s)
+		"seat":
+			_seat(o, s)
+		"transfer":
+			_transfer(o, s)
 
 
 func _stickman(o: Vector2, s: float) -> void:
@@ -111,3 +115,47 @@ func _door(o: Vector2, s: float) -> void:
 	for k in 3:
 		var y := s * (0.42 + k * 0.1)
 		draw_line(o + Vector2(s * 0.02, y), o + Vector2(s * 0.1, y), accent_color, s * 0.03, true)
+
+
+func _seat(o: Vector2, s: float) -> void:
+	## A long train bench with one free seat, and someone heading for it (Seat Hunter!).
+	var cushion := Color("3f6fb5")
+	draw_rect(Rect2(o + Vector2(s * 0.06, s * 0.3), Vector2(s * 0.88, s * 0.26)), cushion.darkened(0.25))
+	draw_rect(Rect2(o + Vector2(s * 0.06, s * 0.56), Vector2(s * 0.88, s * 0.12)), cushion)
+	draw_rect(Rect2(o + Vector2(s * 0.06, s * 0.68), Vector2(s * 0.88, s * 0.05)), Color("9aa3ab"))
+	# two seated people and the free seat (glowing)
+	for x in [0.2, 0.8]:
+		draw_circle(o + Vector2(s * x, s * 0.3), s * 0.075, Color("f6d7b8"))
+		draw_rect(Rect2(o + Vector2(s * (x - 0.08), s * 0.38), Vector2(s * 0.16, s * 0.2)), Color("5f6b76"))
+	draw_rect(Rect2(o + Vector2(s * 0.36, s * 0.53), Vector2(s * 0.28, s * 0.06)), Color("5df29b"))
+	# the hunter
+	var c := main_color
+	draw_circle(o + Vector2(s * 0.5, s * 0.14), s * 0.07, Color("f6d7b8"))
+	draw_line(o + Vector2(s * 0.5, s * 0.21), o + Vector2(s * 0.5, s * 0.36), c, s * 0.09, true)
+	draw_line(o + Vector2(s * 0.5, s * 0.25), o + Vector2(s * 0.64, s * 0.12), c, s * 0.05, true)
+	draw_circle(o + Vector2(s * 0.66, s * 0.1), s * 0.025, accent_color)
+	# floor line
+	draw_line(o + Vector2(s * 0.06, s * 0.88), o + Vector2(s * 0.94, s * 0.88), Color("9aa3ab"), s * 0.03)
+
+
+func _transfer(o: Vector2, s: float) -> void:
+	## A little route map: two lines crossing at a transfer station, the route drawn over them.
+	var w := s * 0.1
+	var a := Color("1fa59a")
+	var b := Color("e8842c")
+	draw_polyline(PackedVector2Array([o + Vector2(s * 0.2, s * 0.92), o + Vector2(s * 0.2, s * 0.5),
+		o + Vector2(s * 0.5, s * 0.2), o + Vector2(s * 0.92, s * 0.2)]), a, w, true)
+	draw_polyline(PackedVector2Array([o + Vector2(s * 0.08, s * 0.5), o + Vector2(s * 0.5, s * 0.5),
+		o + Vector2(s * 0.8, s * 0.8), o + Vector2(s * 0.8, s * 0.95)]), b, w, true)
+	# the chosen route (dashed white over the lines)
+	var route := [o + Vector2(s * 0.2, s * 0.9), o + Vector2(s * 0.2, s * 0.5), o + Vector2(s * 0.5, s * 0.5),
+		o + Vector2(s * 0.5, s * 0.2), o + Vector2(s * 0.88, s * 0.2)]
+	for i in route.size() - 1:
+		draw_dashed_line(route[i], route[i + 1], Color.WHITE, s * 0.035, s * 0.06, true)
+	for p in [Vector2(0.2, 0.5), Vector2(0.5, 0.5), Vector2(0.5, 0.2)]:
+		draw_circle(o + p * s, s * 0.085, Color.WHITE)
+		draw_arc(o + p * s, s * 0.085, 0, TAU, 24, UI.INK, s * 0.03, true)
+	# the office flag
+	draw_line(o + Vector2(s * 0.9, s * 0.2), o + Vector2(s * 0.9, s * 0.02), UI.INK, s * 0.03, true)
+	draw_colored_polygon(PackedVector2Array([o + Vector2(s * 0.9, s * 0.02), o + Vector2(s * 0.99, s * 0.06),
+		o + Vector2(s * 0.9, s * 0.11)]), accent_color)

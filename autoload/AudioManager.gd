@@ -19,6 +19,13 @@ const SFX := {
 	"ic_ok": "res://assets/audio/ic_ok.wav",
 	"ic_error": "res://assets/audio/ic_error.wav",
 	"door_close": "res://assets/audio/door_close.wav",
+	"sit": "res://assets/audio/sit.wav",
+	"seat_lost": "res://assets/audio/seat_lost.wav",
+	"fooled": "res://assets/audio/fooled.wav",
+	"kind": "res://assets/audio/kind.wav",
+	"snap": "res://assets/audio/snap.wav",
+	"stamp": "res://assets/audio/stamp.wav",
+	"paper": "res://assets/audio/paper.wav",
 }
 const MUSIC := {
 	"menu": "res://assets/audio/bgm_menu.ogg",

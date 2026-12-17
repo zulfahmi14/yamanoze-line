@@ -47,6 +47,16 @@ func _run() -> void:
 		print("SMOKE OK" if errors == 0 else "SMOKE FAILED")
 		quit(0 if errors == 0 else 1)
 		return
+	if OS.get_environment("SMOKE_ONLY") == "seat":
+		await _seat()
+		print("SMOKE OK" if errors == 0 else "SMOKE FAILED")
+		quit(0 if errors == 0 else 1)
+		return
+	if OS.get_environment("SMOKE_ONLY") == "norikae":
+		await _norikae()
+		print("SMOKE OK" if errors == 0 else "SMOKE FAILED")
+		quit(0 if errors == 0 else 1)
+		return
 	for lang in ["ja", "en"]:
 		GameState.set_language(lang)
 		await _open("res://scenes/login/Login.tscn")
@@ -75,8 +85,98 @@ func _run() -> void:
 		await _shot("result_%d" % n)
 		TiltInput.touch_active = false
 	await _kakekomi()
+	await _seat()
+	await _norikae()
 	print("SMOKE OK" if errors == 0 else "SMOKE FAILED")
 	quit(0 if errors == 0 else 1)
+
+
+func _seat() -> void:
+	# Seat Hunter!: every level played to the end by a bot (fast-forwarded)
+	await _open("res://minigames/seat/LevelSelect.tscn")
+	await _shot("seat_levels")
+	for n in range(1, 6):
+		var game = await _open("res://minigames/seat/SeatGame.tscn", {"level": n, "variant": 0})
+		await _shot("seat_intro_%d" % n)
+		game.bot = SeatBot.new("good", 1)
+		game._start()
+		var marks := [3.0, game.level.run_time - 3.0, game.level.run_time + 1.0]
+		var k := 0
+		var t0 := Time.get_ticks_msec()
+		var sat_shot := false
+		Engine.time_scale = 4.0
+		while game.state != 3 and Time.get_ticks_msec() - t0 < 90000:  # 3 = RESULT
+			if k < marks.size() and game.sim.t >= marks[k]:
+				Engine.time_scale = 1.0
+				await _shot("seat_play_%d_%d" % [n, k])
+				Engine.time_scale = 4.0
+				k += 1
+			if not sat_shot and game.sim.is_seated():
+				sat_shot = true
+				Engine.time_scale = 1.0
+				await _wait(0.3)
+				await _shot("seat_sat_%d" % n)
+				Engine.time_scale = 4.0
+			await process_frame
+		Engine.time_scale = 1.0
+		await _wait(1.6)
+		await _shot("seat_result_%d" % n)
+		if game.state != 3:
+			print("  FAIL: Seat Hunter Lv%d never reached the result screen" % n)
+			errors += 1
+		elif game.sim.result != "seated":
+			print("  FAIL: Seat Hunter Lv%d: the good bot did not get a seat" % n)
+			errors += 1
+	root.get_node("AudioManager").stop_loop()
+	await _wait(1.5)  # let the last sound effects finish
+
+
+func _norikae() -> void:
+	# Norikae Dash!: every level played to the office by the route-finder bot
+	await _open("res://minigames/transfer/LevelSelect.tscn")
+	await _shot("nk_levels")
+	for n in range(1, 6):
+		root.get_node("GameState").set_language("ja" if n % 2 == 0 else "en")  # both languages on screen
+		var game = await _open("res://minigames/transfer/NorikaeGame.tscn", {"level": n, "variant": 0})
+		await _shot("nk_intro_%d" % n)
+		game._start()
+		# a drawn plan before leaving (shown as the player would draw it)
+		var best: Dictionary = game.sim.best_route()
+		game.sim.set_plan(best.legs, int(best.legs[0].run))
+		if game.level.cars and best.legs.size() > 1:
+			game.sim.choose_car(NorikaeNetwork.best_car(best.legs[1].from, best.legs[0].line, best.legs[1].line))
+		await _wait(0.4)
+		await _shot("nk_plan_%d" % n)
+		game.bot = NorikaeBot.new("planner")
+		var t0 := Time.get_ticks_msec()
+		var ride_shot := false
+		var news_shot := false
+		var news_n: int = game.sim.known_events().size()
+		Engine.time_scale = 3.0
+		while game.state != 3 and Time.get_ticks_msec() - t0 < 90000:  # 3 = RESULT
+			if not ride_shot and game.sim.state == "ride" and game.sim.run_i > 0:
+				ride_shot = true
+				Engine.time_scale = 1.0
+				await _shot("nk_ride_%d" % n)
+				Engine.time_scale = 3.0
+			if not news_shot and game.sim.known_events().size() > news_n:
+				news_shot = true
+				Engine.time_scale = 1.0
+				await _wait(0.4)
+				await _shot("nk_news_%d" % n)
+				Engine.time_scale = 3.0
+			await process_frame
+		Engine.time_scale = 1.0
+		await _wait(1.6)
+		await _shot("nk_result_%d" % n)
+		if game.state != 3:
+			print("  FAIL: Norikae Dash Lv%d never reached the result screen" % n)
+			errors += 1
+		elif game.sim.result != "ontime":
+			print("  FAIL: Norikae Dash Lv%d: the route finder was not on time (%s)" % [n, game.sim.result])
+			errors += 1
+	root.get_node("AudioManager").stop_loop()
+	await _wait(1.5)  # let the last sound effects finish
 
 
 func _kakekomi() -> void:
